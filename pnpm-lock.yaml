@@ -181,6 +181,45 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@tailwindcss/turbopack':
+      specifier: 4.3.3
+      version: 4.3.3
+    '@types/node':
+      specifier: ^26
+      version: 26.6.11
+    '@types/react':
+      specifier: ^19
+      version: 19.3.3
+    '@types/react-dom':
+      specifier: ^19
+      version: 19.3.0
+    eslint:
+      specifier: ^9
+      version: 9.39.5
+    eslint-config-next:
+      specifier: 16.4.6
+      version: 16.4.6
+    geist:
+      specifier: ^1.9.2
+      version: 1.9.2
+    next:
+      specifier: 16.4.6
+      version: 16.4.6
+    react:
+      specifier: 19.3.0
+      version: 19.3.0
+    react-dom:
+      specifier: 19.3.0
+      version: 19.3.0
+    tailwindcss:
+      specifier: 4.3.3
+      version: 4.3.3
+    typescript:
+      specifier: ^6.0.3
+      version: 6.0.3
+
 importers:
 
   .:
@@ -190,6 +229,49 @@ importers:
         version: 3.10.1
       typescript:
         specifier: ^6.0.3
+        version: 6.0.3
+
+  apps/admin:
+    dependencies:
+      '@iydeed/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      geist:
+        specifier: 'catalog:'
+        version: 1.9.2(next@16.4.6(@babel/core@7.29.16(supports-color@8.1.1))(@types/node@26.6.11)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.16(supports-color@8.1.1))(@types/node@26.6.11)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+    devDependencies:
+      '@tailwindcss/turbopack':
+        specifier: 'catalog:'
+        version: 4.3.3
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.3)
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@8.1.1)
+      eslint-config-next:
+        specifier: 'catalog:'
+        version: 16.4.6(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.3.3
+      typescript:
+        specifier: 'catalog:'
         version: 6.0.3
 
   apps/api:
@@ -283,44 +365,106 @@ importers:
         specifier: ^6.0.2
         version: 6.0.3
 
-  apps/web:
+  apps/candidate:
     dependencies:
+      '@iydeed/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       geist:
-        specifier: ^1.9.2
+        specifier: 'catalog:'
         version: 1.9.2(next@16.4.6(@babel/core@7.29.16(supports-color@8.1.1))(@types/node@26.6.11)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))
       next:
-        specifier: 16.4.6
+        specifier: 'catalog:'
         version: 16.4.6(@babel/core@7.29.16(supports-color@8.1.1))(@types/node@26.6.11)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       react:
-        specifier: 19.3.0
+        specifier: 'catalog:'
         version: 19.3.0
       react-dom:
-        specifier: 19.3.0
+        specifier: 'catalog:'
         version: 19.3.0(react@19.3.0)
     devDependencies:
       '@tailwindcss/turbopack':
-        specifier: 4.3.3
+        specifier: 'catalog:'
         version: 4.3.3
       '@types/node':
-        specifier: ^26
+        specifier: 'catalog:'
         version: 26.6.11
       '@types/react':
-        specifier: ^19
+        specifier: 'catalog:'
         version: 19.3.3
       '@types/react-dom':
-        specifier: ^19
+        specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.3)
       eslint:
-        specifier: ^9
+        specifier: 'catalog:'
         version: 9.39.5(jiti@2.7.0)(supports-color@8.1.1)
       eslint-config-next:
-        specifier: 16.4.6
+        specifier: 'catalog:'
         version: 16.4.6(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
       tailwindcss:
-        specifier: 4.3.3
+        specifier: 'catalog:'
         version: 4.3.3
       typescript:
-        specifier: ^6.0.3
+        specifier: 'catalog:'
+        version: 6.0.3
+
+  apps/company:
+    dependencies:
+      '@iydeed/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      geist:
+        specifier: 'catalog:'
+        version: 1.9.2(next@16.4.6(@babel/core@7.29.16(supports-color@8.1.1))(@types/node@26.6.11)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.16(supports-color@8.1.1))(@types/node@26.6.11)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+    devDependencies:
+      '@tailwindcss/turbopack':
+        specifier: 'catalog:'
+        version: 4.3.3
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.3)
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@8.1.1)
+      eslint-config-next:
+        specifier: 'catalog:'
+        version: 16.4.6(@typescript-eslint/parser@8.74.0(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.3.3
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
+  packages/ui:
+    dependencies:
+      react:
+        specifier: ^19
+        version: 19.3.0
+      react-dom:
+        specifier: ^19
+        version: 19.3.0(react@19.3.0)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      typescript:
+        specifier: 'catalog:'
         version: 6.0.3
 
 packages:
