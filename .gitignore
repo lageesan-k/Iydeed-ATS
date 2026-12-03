@@ -158,3 +158,7 @@ vite.config.ts.timestamp-*
 
 # Local uploaded files (candidate CVs and documents - never commit)
 uploads
+
+# Prisma generated client (recreated by "prisma generate")
+apps/api/src/generated
+
