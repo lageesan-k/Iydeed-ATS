@@ -243,7 +243,7 @@ modules/applications/
 `-- pipeline/     -> round results, skip round, decisions (changes the stage)
 ```
 
-Each sub-folder has its own `*.service.ts`, `*.controller.ts` and `dto/`. Start flat; split a service into sub-folders when it passes about **300 lines**.
+Each sub-folder has its own `*.service.ts`, `*.controller.ts` and `dto/`. Start flat; split into sub-folders when the module grows.
 
 **File names:**
 
@@ -264,18 +264,6 @@ These are **backend API** paths (called by the websites), not website pages. Ful
 | Company           | `/v1/company/`   | `POST /v1/company/applications/:id/reject`    |
 | Platform (iydeed) | `/v1/platform/`  | `POST /v1/platform/organizations/:id/approve` |
 
-**URL rules:**
-
-- Plural nouns, kebab-case: `/company/hiring-requests`.
-- No verbs for normal create/read/update/delete: `POST /company/jobs`, not `/company/jobs/create`.
-- Actions that change state use `POST` + the action name: `POST /company/applications/:id/reject`.
-- `PATCH` edits fields: `PATCH /company/jobs/:id`.
-- Never put the company ID in the URL - it comes from the login.
-- Nest one level at most: `/company/jobs/:jobId/applications`.
-- Filters, sorting and pages go in the query: `?status=APPLIED&sort=-createdAt&page=1&limit=20`.
-- Your own data needs no ID: `GET /jobseeker/profile`.
-- Never put tokens or codes in a URL - send them in the body.
-
 **Controllers:**
 
 - Public endpoints live **inside their feature module** (e.g. `modules/jobs/public-jobs.controller.ts`). There is no `public` module.
@@ -283,22 +271,12 @@ These are **backend API** paths (called by the websites), not website pages. Ful
 - **One controller** when they are the same (e.g. `login`).
 - Do not write `v1` in `@Controller()` - it is added automatically. Write `@Controller('company/jobs')`.
 
-### 7.5 Module rules (must follow)
+### 7.5 Module guidelines
 
-1. **A module queries only its own tables.** Need another module's data? Import that module and call its exported service. Never query its tables directly.
-2. **No circular imports.** If `applications` uses `jobs`, then `jobs` must not use `applications`.
-3. **Only `applications/pipeline` changes an application's status.** Assessments, interviews and offers ask it to.
-4. **Every company query is filtered by `organizationId`.** A company must never see another company's data.
-5. **Controllers are thin.** No Prisma in controllers - all logic and database work is in services.
-6. **Shared code goes in `common/` or `shared/`.** Never copy helpers between modules.
+1. **A module changes only its own tables.** To **show** related data (e.g. job title, company name), read it with a Prisma `select` across relations. To **change** another module's data, or to use its rules (e.g. "is this job open?"), call that module's exported service.
+2. **Shared code goes in `common/` or `shared/`.** Do not copy helpers between modules.
 
-### 7.6 Data in and out (DTOs)
-
-- **Every request body and every query filter has a DTO** with `class-validator` rules (`@IsString()`, `@Length()`, ...). Unknown fields are rejected automatically.
-- **Never return a full database row.** Use Prisma `select`, or a response DTO, so only safe fields go out.
-- **Errors:** throw NestJS exceptions (`NotFoundException`, `ForbiddenException`, `ConflictException`, ...). The app turns them into the standard error format - never build error objects yourself.
-
-### 7.7 Starting a new module
+### 7.6 Starting a new module
 
 1. First PR: the **skeleton + contract** only - folders, empty endpoints and DTOs, no logic. Empty endpoints throw `NotImplementedException`.
 
@@ -314,7 +292,37 @@ pnpm --filter backend exec nest g controller modules/jobs/company-jobs --flat --
 2. After it is merged, frontend and backend can work **at the same time** using the agreed URLs and DTOs.
 3. Then build **one action per PR** (e.g. "create job", then "publish job").
 
-## 8. Branches
+## 8. Frontend (Next.js)
+
+### 8.1 Folders in each website
+
+```
+apps/web-<portal>/src/
+|-- app/                 -> ADDRESSES (URLs) and page assembly
+|   |-- (public)/        -> READ: pages anyone can see
+|   |-- (auth)/          -> GET IN: sign in, sign up, register, reset password
+|   `-- (portal)/        -> USE: pages after login
+|-- features/            -> the WORK: one folder per feature
+`-- components/          -> pieces shared by many features in this website
+```
+
+- `web-platform-admin` has only `(portal)`.
+- The brackets are not part of the URL: `app/(portal)/profile/page.tsx` -> `/profile`.
+- Feature names match the backend modules: `features/jobs` <-> `modules/jobs`.
+
+### 8.2 Inside a feature
+
+```
+features/jobs/
+|-- components/          -> cards, forms, lists for this feature
+|-- views/               -> assembly for complex pages (e.g. wizards)
+|-- api.ts               -> calls to the backend
+`-- types.ts             -> data shapes
+```
+
+Big features can be split into sub-folders by area (e.g. `jobs/setup/`, `jobs/team/`).
+
+## 9. Branches
 
 | Branch      | Purpose                                     | Deploys to (later) |
 | ----------- | ------------------------------------------- | ------------------ |
@@ -325,7 +333,7 @@ pnpm --filter backend exec nest g controller modules/jobs/company-jobs --flat --
 
 Both `main` and `develop` are protected: **no direct pushes**, every change needs an approved pull request. Merged branches are **kept** on GitHub (never delete them).
 
-## 9. Starting a task
+## 10. Starting a task
 
 Always start from the **latest** `develop`, on a **new** branch (never reuse an old one):
 
@@ -349,7 +357,7 @@ Format: `type/JIRA-KEY-short-name`
 | `test`     | Tests only                                |
 | `hotfix`   | Urgent production fix (from `main`)       |
 
-## 10. Saving your work
+## 11. Saving your work
 
 ```
 git status
@@ -362,7 +370,7 @@ git commit -m "feat: IYD-12 add job application form"
 - Commit message format: `type: JIRA-KEY description` (Conventional Commits).
 - Never commit `node_modules`, `.next`, `dist`, `src/generated` or any real `.env` / `.env.local` file.
 
-## 11. Pull requests
+## 12. Pull requests
 
 **Before opening a PR, run:**
 
@@ -401,7 +409,7 @@ git switch develop
 git pull
 ```
 
-## 12. Hotfixes (urgent production bugs)
+## 13. Hotfixes (urgent production bugs)
 
 ```
 git switch main
