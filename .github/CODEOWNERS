@@ -2,12 +2,12 @@
 * @lageesan-k
 
 # Apps - replace with each app's owner when members are assigned
-/apps/company/    @lageesan-k
-/apps/candidate/  @lageesan-k
-/apps/admin/      @lageesan-k
-/apps/api/        @lageesan-k
+/apps/backend/        @lageesan-k
+/apps/web-company/    @lageesan-k
+/apps/web-candidate/  @lageesan-k
+/apps/web-admin/      @lageesan-k
 
 # Shared code, database and versions - always reviewed by the lead
 /packages/            @lageesan-k
-/apps/api/prisma/     @lageesan-k
+/apps/backend/prisma/ @lageesan-k
 /pnpm-workspace.yaml  @lageesan-k
