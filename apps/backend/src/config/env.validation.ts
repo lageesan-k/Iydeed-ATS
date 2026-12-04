@@ -47,10 +47,10 @@ export class EnvironmentVariables {
   COMPANY_APP_URL!: string;
 
   @IsUrl({ require_tld: false })
-  CANDIDATE_APP_URL!: string;
+  JOBSEEKER_APP_URL!: string;
 
   @IsUrl({ require_tld: false })
-  ADMIN_APP_URL!: string;
+  PLATFORM_ADMIN_APP_URL!: string;
 
   /** Comma-separated list of website addresses allowed to call the backend */
   @IsString()

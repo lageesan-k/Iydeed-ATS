@@ -13,12 +13,13 @@ Iydeed-ATS-UOM/
 |   |   |   `-- migrations/  -> Database change history (SQL)
 |   |   `-- src/
 |   |       |-- config/      -> Settings and their rules
-|   |       |-- common/      -> Shared tools (errors, logging, later guards)
+|   |       |-- common/      -> Small helpers (error format, logging)
 |   |       |-- database/    -> Database connection (PrismaService) + /health/db
-|   |       `-- modules/     -> FEATURES - one folder per feature
+|   |       |-- shared/      -> Used by many features (files, notifications, activity history and audit log)
+|   |       `-- modules/     -> FEATURES - one folder per feature (see section 7)
 |   |-- web-company/         -> Company portal (Next.js)   - http://localhost:3000
-|   |-- web-candidate/       -> Candidate portal (Next.js) - http://localhost:3001
-|   `-- web-admin/           -> Platform admin (Next.js)   - http://localhost:3002
+|   |-- web-jobseeker/       -> Job seeker portal (Next.js) - http://localhost:3001
+|   `-- web-platform-admin/  -> Platform admin (Next.js)   - http://localhost:3002
 |-- packages/                -> LIBRARIES the apps use (never deployed alone)
 |   `-- ui/                  -> Shared UI components and design tokens (@iydeed/ui)
 |-- .github/                 -> CODEOWNERS, PR template, this guide
@@ -31,8 +32,9 @@ Iydeed-ATS-UOM/
 
 - Runs on its own -> `apps/`. Used by other code -> `packages/`. Website -> name starts with `web-`.
 - **Backend work** -> `apps/backend/`. **Screen work** -> `apps/web-<portal>/`. **A component used by 2+ portals** -> `packages/ui/`.
-- Candidate and company accounts are separate: one email can never be both.
-- The admin portal is for iydeed staff only.
+- Job seeker and company accounts are separate: one email can never be both.
+- We always say **job seeker**. In code it is `jobseeker` (`web-jobseeker`, `/v1/jobseeker`, `JobseekerProfile`). Do not use "candidate" in new code.
+- The platform admin portal (`web-platform-admin`) is for iydeed staff only.
 - Only the backend talks to the database. Websites always go through the backend.
 
 ## 2. Requirements
@@ -56,8 +58,8 @@ cd Iydeed-ATS-UOM
 pnpm install
 Copy-Item apps/backend/.env.example apps/backend/.env
 Copy-Item apps/web-company/.env.example apps/web-company/.env.local
-Copy-Item apps/web-candidate/.env.example apps/web-candidate/.env.local
-Copy-Item apps/web-admin/.env.example apps/web-admin/.env.local
+Copy-Item apps/web-jobseeker/.env.example apps/web-jobseeker/.env.local
+Copy-Item apps/web-platform-admin/.env.example apps/web-platform-admin/.env.local
 docker compose up -d
 pnpm db:migrate
 pnpm dev
@@ -65,12 +67,12 @@ pnpm dev
 
 `pnpm db:migrate` creates the database tables on your computer. Check it worked: open http://localhost:4000/health/db - you should see `"database":"ok"`.
 
-| App           | Address               |
-| ------------- | --------------------- |
-| web-company   | http://localhost:3000 |
-| web-candidate | http://localhost:3001 |
-| web-admin     | http://localhost:3002 |
-| backend       | http://localhost:4000 |
+| App                | Address               |
+| ------------------ | --------------------- |
+| web-company        | http://localhost:3000 |
+| web-jobseeker      | http://localhost:3001 |
+| web-platform-admin | http://localhost:3002 |
+| backend            | http://localhost:4000 |
 
 ### Local services (Docker)
 
@@ -107,10 +109,12 @@ pnpm dev
 | `pnpm dev`                             | Run everything together                                                |
 | `pnpm --filter backend dev`            | Run only the backend                                                   |
 | `pnpm --filter web-company dev`        | Run only the company portal                                            |
-| `pnpm --filter web-candidate dev`      | Run only the candidate portal                                          |
-| `pnpm --filter web-admin dev`          | Run only the admin portal                                              |
+| `pnpm --filter web-jobseeker dev`      | Run only the job seeker portal                                         |
+| `pnpm --filter web-platform-admin dev` | Run only the platform admin portal                                     |
 | `pnpm lint`                            | Check for code problems                                                |
 | `pnpm typecheck`                       | Check for TypeScript errors                                            |
+| `pnpm test`                            | Run unit tests                                                         |
+| `pnpm --filter backend test:e2e`       | Run backend end-to-end tests (Docker must be running)                  |
 | `pnpm build`                           | Build everything for production                                        |
 | `pnpm format`                          | Format all files                                                       |
 | `pnpm format:check`                    | Check formatting without changing files                                |
@@ -132,7 +136,6 @@ pnpm db:migrate
 - Shared components live in `packages/ui` and are imported as `@iydeed/ui/...`.
 - Build a component inside your website first. Move it to `packages/ui` only when a second website needs it.
 - `packages/ui` must not call the backend or import `next/link` - data comes in through props.
-- Every change to `packages/` is reviewed by the lead, because it affects all websites.
 - Main library versions (Next.js, React, TypeScript, Tailwind, Prisma) are set once in `pnpm-workspace.yaml` under `catalog:`.
   In a `package.json`, write `"catalog:"` instead of a version number. Never upgrade one app alone.
 
@@ -158,9 +161,160 @@ pnpm db:migrate
 - Never edit or delete a migration after it is merged - create a new one.
 - Never use `prisma db push` - it skips migrations.
 - Never commit `apps/backend/src/generated/` - everyone generates it locally.
-- Every change to `apps/backend/prisma/` is reviewed by the lead.
 
-## 7. Branches
+## 7. Backend (NestJS)
+
+### 7.1 Folders in `apps/backend/src/`
+
+```
+src/
+|-- main.ts          -> Starts the app (/v1 prefix, CORS, helmet, validation)
+|-- app.module.ts    -> Lists every module
+|-- config/          -> Checks the .env settings at startup
+|-- common/          -> Small helpers: error format, request logging
+|-- database/        -> PrismaService + /health/db
+|-- shared/          -> Used by many features
+|   |-- files/               -> Uploads and safe downloads
+|   |-- notifications/       -> Emails and reminders
+|   `-- activity-and-audit/  -> Activity history and audit log
+|-- modules/         -> FEATURES - one folder per feature
+|   |-- auth/        -> Login, registration, guards
+|   `-- jobs/        -> Jobs
+`-- generated/       -> Prisma client (automatic, never commit)
+```
+
+Placeholders (empty folders with a `.gitkeep` file): `shared/files`, `shared/notifications`, `shared/activity-and-audit`, `modules/auth`, `modules/jobs`. When real code is added to one, delete its `.gitkeep` in the same PR. Other feature folders are created when their feature starts.
+
+Never write your own upload, email, history or audit code - use the `shared/` modules.
+
+### 7.2 Module list
+
+Apart from the placeholders above, a module folder is created **when its feature starts**. Do not create other empty folders.
+
+| Wave | Module            | Owns these tables                                                                               |
+| ---- | ----------------- | ----------------------------------------------------------------------------------------------- |
+| 1    | `auth`            | AppUser, PlatformStaff                                                                          |
+| 1    | `organizations`   | Organization, OrganizationRegistration                                                          |
+| 1    | `members`         | OrganizationMembership, MemberInvitation                                                        |
+| 1    | `jobseekers`      | JobseekerProfile                                                                                |
+| 2    | `hiring-requests` | HiringRequest                                                                                   |
+| 2    | `jobs`            | Job, JobShareLink, ApplicationQuestion, ApplicationQuestionOption, JobAssignment                |
+| 2    | `rounds`          | JobRound, RoundCriterion, RoundAssignment                                                       |
+| 3    | `applications`    | Application, ApplicationAnswer, ApplicationAnswerOption, ApplicationRoundAttempt, RoundDecision |
+| 3    | `discussions`     | (job messages - table added with the feature)                                                   |
+| 3    | `tasks`           | Task                                                                                            |
+| 4    | `assessments`     | AssessmentContent, AssessmentSubmission, AssessmentReview, AssessmentCriterionResult            |
+| 4    | `interviews`      | Interview, InterviewParticipant, InterviewFeedback, InterviewFeedbackCriterion                  |
+| 4    | `offers`          | Offer                                                                                           |
+| 5    | `onboarding`      | OnboardingRequest, OnboardingItem, OnboardingResponse                                           |
+| 5    | `employees`       | Employee, EmployeeSensitiveData                                                                 |
+| 5    | `talent-pool`     | TalentPoolEntry, TalentPoolInvitation                                                           |
+| 6    | `billing`         | Plan, PlanLimit, Subscription                                                                   |
+| 6    | `integrations`    | IntegrationConnection                                                                           |
+| 6    | `analytics`       | (none - reads other modules)                                                                    |
+
+Shared modules (in `src/shared/`): `files` (File, FileAttachment), `notifications` (NotificationOutbox), `activity-and-audit` (Activity, AuditLog).
+
+### 7.3 Inside a module
+
+**Small module** - flat:
+
+```
+modules/offers/
+|-- offers.module.ts
+|-- offers.service.ts                  -> the rules
+|-- jobseeker-offers.controller.ts     -> /v1/jobseeker/offers
+|-- company-offers.controller.ts       -> /v1/company/offers
+`-- dto/
+    |-- create-offer.dto.ts            -> what comes IN
+    |-- jobseeker-offer.response.ts    -> what goes OUT to job seekers
+    `-- company-offer.response.ts      -> what goes OUT to companies
+```
+
+**Big module** (`jobs`, `applications`, `assessments`, `interviews`, `organizations`, `auth`) - one sub-folder per group of related actions:
+
+```
+modules/applications/
+|-- applications.module.ts
+|-- apply/        -> job seeker applies
+|-- tracking/     -> job seeker sees own applications, withdraws
+|-- manage/       -> company Applications tab, add a job seeker manually
+|-- screening/    -> recommend, reject, shortlist
+`-- pipeline/     -> round results, skip round, decisions (changes the stage)
+```
+
+Each sub-folder has its own `*.service.ts`, `*.controller.ts` and `dto/`. Start flat; split a service into sub-folders when it passes about **300 lines**.
+
+**File names:**
+
+| File       | Name pattern                    | Example                              |
+| ---------- | ------------------------------- | ------------------------------------ |
+| Controller | `<portal>-<name>.controller.ts` | `company-applications.controller.ts` |
+| Service    | `<name>.service.ts`             | `screening.service.ts`               |
+
+### 7.4 API URLs and controllers
+
+These are **backend API** paths (called by the websites), not website pages. Full address: `http://localhost:4000` + the path.
+
+| Area              | API path starts  | Example                                       |
+| ----------------- | ---------------- | --------------------------------------------- |
+| Login, register   | `/v1/auth/`      | `POST /v1/auth/jobseeker/login`               |
+| Public (no login) | `/v1/public/`    | `GET /v1/public/jobs`                         |
+| Job seeker        | `/v1/jobseeker/` | `POST /v1/jobseeker/applications`             |
+| Company           | `/v1/company/`   | `POST /v1/company/applications/:id/reject`    |
+| Platform (iydeed) | `/v1/platform/`  | `POST /v1/platform/organizations/:id/approve` |
+
+**URL rules:**
+
+- Plural nouns, kebab-case: `/company/hiring-requests`.
+- No verbs for normal create/read/update/delete: `POST /company/jobs`, not `/company/jobs/create`.
+- Actions that change state use `POST` + the action name: `POST /company/applications/:id/reject`.
+- `PATCH` edits fields: `PATCH /company/jobs/:id`.
+- Never put the company ID in the URL - it comes from the login.
+- Nest one level at most: `/company/jobs/:jobId/applications`.
+- Filters, sorting and pages go in the query: `?status=APPLIED&sort=-createdAt&page=1&limit=20`.
+- Your own data needs no ID: `GET /jobseeker/profile`.
+- Never put tokens or codes in a URL - send them in the body.
+
+**Controllers:**
+
+- Public endpoints live **inside their feature module** (e.g. `modules/jobs/public-jobs.controller.ts`). There is no `public` module.
+- **One controller per portal** when the portals have different guards, actions or response shapes (e.g. `applications`).
+- **One controller** when they are the same (e.g. `login`).
+- Do not write `v1` in `@Controller()` - it is added automatically. Write `@Controller('company/jobs')`.
+
+### 7.5 Module rules (must follow)
+
+1. **A module queries only its own tables.** Need another module's data? Import that module and call its exported service. Never query its tables directly.
+2. **No circular imports.** If `applications` uses `jobs`, then `jobs` must not use `applications`.
+3. **Only `applications/pipeline` changes an application's status.** Assessments, interviews and offers ask it to.
+4. **Every company query is filtered by `organizationId`.** A company must never see another company's data.
+5. **Controllers are thin.** No Prisma in controllers - all logic and database work is in services.
+6. **Shared code goes in `common/` or `shared/`.** Never copy helpers between modules.
+
+### 7.6 Data in and out (DTOs)
+
+- **Every request body and every query filter has a DTO** with `class-validator` rules (`@IsString()`, `@Length()`, ...). Unknown fields are rejected automatically.
+- **Never return a full database row.** Use Prisma `select`, or a response DTO, so only safe fields go out.
+- **Errors:** throw NestJS exceptions (`NotFoundException`, `ForbiddenException`, `ConflictException`, ...). The app turns them into the standard error format - never build error objects yourself.
+
+### 7.7 Starting a new module
+
+1. First PR: the **skeleton + contract** only - folders, empty endpoints and DTOs, no logic. Empty endpoints throw `NotImplementedException`.
+
+```
+git switch develop
+git pull
+git switch -c feat/IYD-30-jobs-skeleton
+pnpm --filter backend exec nest g module modules/jobs --no-spec
+pnpm --filter backend exec nest g service modules/jobs/jobs --flat --no-spec
+pnpm --filter backend exec nest g controller modules/jobs/company-jobs --flat --no-spec
+```
+
+2. After it is merged, frontend and backend can work **at the same time** using the agreed URLs and DTOs.
+3. Then build **one action per PR** (e.g. "create job", then "publish job").
+
+## 8. Branches
 
 | Branch      | Purpose                                     | Deploys to (later) |
 | ----------- | ------------------------------------------- | ------------------ |
@@ -169,9 +323,9 @@ pnpm db:migrate
 | `feat/...`  | One task, short-lived                       | -                  |
 | `hotfix/..` | Urgent production fix                       | -                  |
 
-Both `main` and `develop` are protected: **no direct pushes**, every change needs a pull request and the lead's approval. Merged branches are **kept** on GitHub (never delete them).
+Both `main` and `develop` are protected: **no direct pushes**, every change needs an approved pull request. Merged branches are **kept** on GitHub (never delete them).
 
-## 8. Starting a task
+## 9. Starting a task
 
 Always start from the **latest** `develop`, on a **new** branch (never reuse an old one):
 
@@ -195,7 +349,7 @@ Format: `type/JIRA-KEY-short-name`
 | `test`     | Tests only                                |
 | `hotfix`   | Urgent production fix (from `main`)       |
 
-## 9. Saving your work
+## 10. Saving your work
 
 ```
 git status
@@ -208,13 +362,15 @@ git commit -m "feat: IYD-12 add job application form"
 - Commit message format: `type: JIRA-KEY description` (Conventional Commits).
 - Never commit `node_modules`, `.next`, `dist`, `src/generated` or any real `.env` / `.env.local` file.
 
-## 10. Pull requests
+## 11. Pull requests
 
 **Before opening a PR, run:**
 
 ```
 pnpm lint
 pnpm typecheck
+pnpm test
+pnpm --filter backend test:e2e
 pnpm build
 pnpm format:check
 ```
@@ -225,7 +381,7 @@ pnpm format:check
 - Small PRs with **one purpose** each (aim for under ~400 changed lines)
 - Fill in the PR template completely
 - **Assignees:** yourself
-- The **lead reviews and approves** every PR
+- Every PR needs an approval before merging
 - Reply to every review comment; all conversations must be resolved before merging
 
 **Merging:**
@@ -245,7 +401,7 @@ git switch develop
 git pull
 ```
 
-## 11. Hotfixes (urgent production bugs)
+## 12. Hotfixes (urgent production bugs)
 
 ```
 git switch main

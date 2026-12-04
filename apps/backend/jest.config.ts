@@ -14,8 +14,19 @@ const config: Config = {
   transform: {
     '^.+\\.(t|j)s$': 'ts-jest',
   },
-  moduleNameMapper: pathsToModuleNameMapper(paths, { prefix: '<rootDir>/' }),
-  collectCoverageFrom: ['src/**/*.(t|j)s', 'libs/**/*.(t|j)s', 'apps/**/*.(t|j)s'],
+  moduleNameMapper: {
+    ...pathsToModuleNameMapper(paths, { prefix: '<rootDir>/' }),
+    // Prisma 7 generated code imports './x.js' for files that are really './x.ts'.
+    '^(\\.{1,2}/.*)\\.js$': '$1',
+  },
+  // No unit tests exist yet; an empty run must not fail the checks.
+  passWithNoTests: true,
+  collectCoverageFrom: [
+    'src/**/*.(t|j)s',
+    '!src/generated/**',
+    'libs/**/*.(t|j)s',
+    'apps/**/*.(t|j)s',
+  ],
   coverageDirectory: './coverage',
   testEnvironment: 'node',
 };

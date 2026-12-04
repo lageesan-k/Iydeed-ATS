@@ -1,14 +1,29 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 
 /** Prisma error codes we turn into clear answers */
 const PRISMA_ERRORS: Record<string, { status: number; error: string; message: string }> = {
-  P2002: { status: HttpStatus.CONFLICT, error: 'Conflict', message: 'A record with this value already exists' },
+  P2002: {
+    status: HttpStatus.CONFLICT,
+    error: 'Conflict',
+    message: 'A record with this value already exists',
+  },
   P2025: { status: HttpStatus.NOT_FOUND, error: 'Not Found', message: 'Record not found' },
 };
 
 function prismaErrorCode(exception: unknown): string | undefined {
-  if (exception instanceof Error && exception.name === 'PrismaClientKnownRequestError' && 'code' in exception) {
+  if (
+    exception instanceof Error &&
+    exception.name === 'PrismaClientKnownRequestError' &&
+    'code' in exception
+  ) {
     return String(exception.code);
   }
   return undefined;
