@@ -11,6 +11,11 @@ Iydeed-ATS-UOM/
 |   |-- candidate/    -> Candidate portal (Next.js) - http://localhost:3001
 |   |-- admin/        -> Platform admin (Next.js)   - http://localhost:3002
 |   `-- api/          -> Backend (NestJS)           - http://localhost:4000
+|       |-- prisma/
+|       |   |-- schema/      -> Database tables (one .prisma file per module)
+|       |   `-- migrations/  -> Database change history (SQL)
+|       `-- src/
+|           `-- database/    -> Database connection (PrismaService) + /health/db
 |-- packages/
 |   `-- ui/           -> Shared UI components and design tokens (@iydeed/ui)
 |-- .github/          -> CODEOWNERS, PR template, this guide
@@ -22,6 +27,7 @@ Iydeed-ATS-UOM/
 - `apps/` = things we run and deploy. `packages/` = shared code the apps use.
 - Candidate and company accounts are separate: one email can never be both.
 - The admin app is for iydeed staff only.
+- Only the API talks to the database. Frontends always go through the API.
 
 ## 2. Requirements
 
@@ -29,7 +35,8 @@ Iydeed-ATS-UOM/
 - **pnpm** (the version is in the root `package.json` -> `packageManager`)
 - **Docker Desktop**
 - **Git** with an **SSH key** added to your GitHub account
-- **VS Code** with these extensions: ESLint, Prettier, EditorConfig
+- **VS Code** with these extensions: ESLint, Prettier, EditorConfig, Prisma
+- In VS Code, turn on **File -> Auto Save**
 
 > This project uses **pnpm only**. Never run `npm install` - it creates a second lock file and breaks version consistency.
 
@@ -46,8 +53,11 @@ Copy-Item apps/company/.env.example apps/company/.env.local
 Copy-Item apps/candidate/.env.example apps/candidate/.env.local
 Copy-Item apps/admin/.env.example apps/admin/.env.local
 docker compose up -d
+pnpm db:migrate
 pnpm dev
 ```
+
+`pnpm db:migrate` creates the database tables on your computer. Check it worked: open http://localhost:4000/health/db - you should see `"database":"ok"`.
 
 | App       | Address               |
 | --------- | --------------------- |
@@ -83,21 +93,33 @@ pnpm dev
 
 ## 4. Daily commands
 
-| Command                       | What it does                                       |
-| ----------------------------- | -------------------------------------------------- |
-| `docker compose up -d`        | Start the local services                           |
-| `pnpm install`                | Install all libraries (all apps)                   |
-| `pnpm dev`                    | Run all apps + backend together                    |
-| `pnpm --filter company dev`   | Run only the company portal                        |
-| `pnpm --filter candidate dev` | Run only the candidate portal                      |
-| `pnpm --filter admin dev`     | Run only the admin portal                          |
-| `pnpm --filter api dev`       | Run only the backend                               |
-| `pnpm lint`                   | Check for code problems                            |
-| `pnpm typecheck`              | Check for TypeScript errors                        |
-| `pnpm build`                  | Build all apps for production                      |
-| `pnpm format`                 | Format all files                                   |
-| `pnpm format:check`           | Check formatting without changing files            |
-| `pnpm --filter <app> add x`   | Add library `x` to one app (e.g. `company`, `api`) |
+| Command                                | What it does                                                    |
+| -------------------------------------- | --------------------------------------------------------------- |
+| `docker compose up -d`                 | Start the local services                                        |
+| `pnpm install`                         | Install all libraries (all apps)                                |
+| `pnpm db:migrate`                      | Apply new database migrations + generate the client (after every pull) |
+| `pnpm dev`                             | Run all apps + backend together                                 |
+| `pnpm --filter company dev`            | Run only the company portal                                     |
+| `pnpm --filter candidate dev`          | Run only the candidate portal                                   |
+| `pnpm --filter admin dev`              | Run only the admin portal                                       |
+| `pnpm --filter api dev`                | Run only the backend                                            |
+| `pnpm lint`                            | Check for code problems                                         |
+| `pnpm typecheck`                       | Check for TypeScript errors                                     |
+| `pnpm build`                           | Build all apps for production                                   |
+| `pnpm format`                          | Format all files                                                |
+| `pnpm format:check`                    | Check formatting without changing files                         |
+| `pnpm --filter <app> add x`            | Add library `x` to one app (e.g. `company`, `api`)              |
+| `pnpm db:generate`                     | Regenerate the Prisma client only                               |
+| `pnpm db:studio`                       | Open Prisma Studio to view data in the browser                  |
+| `pnpm db:migration:new --name add_xxx` | Create a new migration file after changing a `.prisma` file     |
+
+### After every `git pull`
+
+```
+docker compose up -d
+pnpm install
+pnpm db:migrate
+```
 
 ## 5. Shared UI and library versions
 
@@ -105,10 +127,34 @@ pnpm dev
 - Build a component inside your app first. Move it to `packages/ui` only when a second app needs it.
 - `packages/ui` must not call the API or import `next/link` - data comes in through props.
 - Every change to `packages/` is reviewed by the lead, because it affects all apps.
-- Main library versions (Next.js, React, TypeScript, Tailwind) are set once in `pnpm-workspace.yaml` under `catalog:`.
+- Main library versions (Next.js, React, TypeScript, Tailwind, Prisma) are set once in `pnpm-workspace.yaml` under `catalog:`.
   In an app's `package.json`, write `"catalog:"` instead of a version number. Never upgrade one app alone.
 
-## 6. Branches
+## 6. Database (Prisma)
+
+- The database **definition** lives in `apps/api/prisma/`:
+  - `schema/` - tables, one `.prisma` file per module (`schema.prisma` holds settings only)
+  - `migrations/` - SQL history of every change (committed, never edited after merge)
+- The database **connection code** lives in `apps/api/src/database/`.
+- In code use the Prisma names (`legalName`); in the database the names are snake_case (`legal_name`) through `@map`.
+
+**When you change a table:**
+
+1. Edit the `.prisma` file and save it.
+2. `pnpm --filter api exec prisma validate`
+3. `pnpm db:migration:new --name short_description`
+4. Read the new `migration.sql` - is it what you expect?
+5. `pnpm db:migrate`
+6. Commit the `.prisma` file **and** the new migration folder together.
+
+**Rules:**
+
+- Never edit or delete a migration after it is merged - create a new one.
+- Never use `prisma db push` - it skips migrations.
+- Never commit `apps/api/src/generated/` - everyone generates it locally.
+- Every change to `apps/api/prisma/` is reviewed by the lead.
+
+## 7. Branches
 
 | Branch      | Purpose                                     | Deploys to (later) |
 | ----------- | ------------------------------------------- | ------------------ |
@@ -119,7 +165,7 @@ pnpm dev
 
 Both `main` and `develop` are protected: **no direct pushes**, every change needs a pull request and the lead's approval.
 
-## 7. Starting a task
+## 8. Starting a task
 
 Always start from the **latest** `develop`:
 
@@ -143,7 +189,7 @@ Format: `type/JIRA-KEY-short-name`
 | `test`     | Tests only                                |
 | `hotfix`   | Urgent production fix (from `main`)       |
 
-## 8. Saving your work
+## 9. Saving your work
 
 ```
 git status
@@ -154,9 +200,9 @@ git commit -m "feat: IYD-12 add job application form"
 
 - **Always** run `git status` before committing and check every file in the list.
 - Commit message format: `type: JIRA-KEY description` (Conventional Commits).
-- Never commit `node_modules`, `.next`, `dist` or any real `.env` / `.env.local` file.
+- Never commit `node_modules`, `.next`, `dist`, `src/generated` or any real `.env` / `.env.local` file.
 
-## 9. Pull requests
+## 10. Pull requests
 
 **Before opening a PR, run:**
 
@@ -195,7 +241,7 @@ git branch -d <your-branch>
 git fetch --prune
 ```
 
-## 10. Hotfixes (urgent production bugs)
+## 11. Hotfixes (urgent production bugs)
 
 ```
 git switch main
