@@ -1,0 +1,40 @@
+// =====================================================================
+// ORGANIZATIONS - the company (the TENANT). Every company-owned table
+// added later will have organization_id pointing here.
+// A company row is created when the registration is SUBMITTED.
+// =====================================================================
+
+enum RegistrationStatus {
+  SUBMITTED // waiting for iydeed staff to review
+  INFO_NEEDED // staff asked for changes; the company fixes and resubmits
+  APPROVED // can use the platform
+  REJECTED
+}
+
+enum OperationalStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+model Organization {
+  id                 String             @id @default(uuid()) @db.Uuid
+  legalName          String             @map("legal_name")
+  displayName        String             @map("display_name")
+  registrationNumber String?            @map("registration_number")
+  industry           String?
+  websiteUrl         String?            @map("website_url")
+  addressLine1       String?            @map("address_line1")
+  addressLine2       String?            @map("address_line2")
+  city               String?
+  province           String?
+  postalCode         String?            @map("postal_code")
+  countryCode        String             @default("LK") @map("country_code") @db.Char(2)
+  registrationStatus RegistrationStatus @default(SUBMITTED) @map("registration_status")
+  operationalStatus  OperationalStatus  @default(ACTIVE) @map("operational_status")
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([registrationStatus, operationalStatus])
+  @@map("organizations")
+}
