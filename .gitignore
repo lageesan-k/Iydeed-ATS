@@ -156,7 +156,7 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 
-# Local uploaded files (candidate CVs and documents - never commit)
+# Local uploaded files (job seeker CVs and documents - never commit)
 uploads
 
 # Prisma generated client (recreated by "prisma generate")
