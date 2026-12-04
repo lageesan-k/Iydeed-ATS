@@ -160,5 +160,5 @@ vite.config.ts.timestamp-*
 uploads
 
 # Prisma generated client (recreated by "prisma generate")
-apps/api/src/generated
+backend/src/generated
 

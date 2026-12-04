@@ -13,10 +13,10 @@
     "test": "pnpm -r run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:migrate": "pnpm --filter api run db:migrate",
-    "db:migration:new": "pnpm --filter api run db:migration:new",
-    "db:generate": "pnpm --filter api run db:generate",
-    "db:studio": "pnpm --filter api run db:studio"
+    "db:migrate": "pnpm --filter backend run db:migrate",
+    "db:migration:new": "pnpm --filter backend run db:migration:new",
+    "db:generate": "pnpm --filter backend run db:generate",
+    "db:studio": "pnpm --filter backend run db:studio"
   },
   "devDependencies": {
     "prettier": "^3.10.1",
