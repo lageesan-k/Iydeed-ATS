@@ -1,6 +1,6 @@
 packages:
-  - 'backend'
-  - 'frontend/*'
+  - 'apps/*'
+  - 'packages/*'
 
 allowBuilds:
   '@parcel/watcher': true
