@@ -1,0 +1,10 @@
+// Prisma settings only. Tables live in the other .prisma files in this folder.
+generator client {
+  provider     = "prisma-client"
+  output       = "../../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}

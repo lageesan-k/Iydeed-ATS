@@ -12,10 +12,14 @@
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:migrate": "pnpm --filter api run db:migrate",
+    "db:migration:new": "pnpm --filter api run db:migration:new",
+    "db:generate": "pnpm --filter api run db:generate",
+    "db:studio": "pnpm --filter api run db:studio"
   },
   "devDependencies": {
     "prettier": "^3.10.1",
-    "typescript": "^6.0.3"
+    "typescript": "catalog:"
   }
 }
