@@ -12,7 +12,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   constructor() {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) {
-      throw new Error('DATABASE_URL is not set. Copy backend/.env.example to backend/.env.');
+      throw new Error('DATABASE_URL is not set. Copy apps/api/.env.example to apps/api/.env.');
     }
     super({ adapter: new PrismaPg({ connectionString }) });
   }

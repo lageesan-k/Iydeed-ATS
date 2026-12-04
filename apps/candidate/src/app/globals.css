@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 @import '@iydeed/ui/styles.css';
-@source '../../../ui/src';
+@source '../../../../packages/ui/src';
 
 :root {
   --background: #ffffff;
