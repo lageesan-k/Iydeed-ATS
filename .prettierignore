@@ -5,4 +5,4 @@ dist
 coverage
 .turbo
 next-env.d.ts
-apps/api/src/generated
+apps/backend/src/generated
