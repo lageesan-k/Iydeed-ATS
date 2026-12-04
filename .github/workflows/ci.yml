@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+# A new push to the same branch cancels the older, unfinished run
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: CI checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # A throwaway PostgreSQL just for this run (deleted when the run ends)
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: iydeed
+          POSTGRES_PASSWORD: iydeed_ci
+          POSTGRES_DB: iydeed
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U iydeed -d iydeed"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Settings the apps need (CI has no .env files)
+    env:
+      PORT: 4000
+      TZ: UTC
+      APP_TIMEZONE: Asia/Colombo
+      DATABASE_URL: postgresql://iydeed:iydeed_ci@localhost:5433/iydeed?schema=public
+      COMPANY_APP_URL: http://localhost:3000
+      JOBSEEKER_APP_URL: http://localhost:3001
+      PLATFORM_ADMIN_APP_URL: http://localhost:3002
+      CORS_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v6
+
+      - name: Install pnpm (version from package.json)
+        uses: pnpm/action-setup@v6
+
+      - name: Install Node.js 26
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install libraries
+        run: pnpm install --frozen-lockfile
+
+      - name: Apply database migrations + generate Prisma client
+        run: pnpm db:migrate
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Backend e2e tests
+        run: pnpm --filter backend test:e2e
+
+      - name: Build
+        run: pnpm build
