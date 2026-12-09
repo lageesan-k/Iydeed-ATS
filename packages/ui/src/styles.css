@@ -1,1 +1,224 @@
-/* Design tokens from Figma go here later: colours, fonts, spacing, radius. */
+/* Light mode is the only supported appearance. */
+:root {
+  color-scheme: light;
+
+  /* Typography */
+  --font-family-base:
+    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; /* Font used across all applications */
+  --font-weight-regular: 400; /* Normal body text */
+  --font-weight-medium: 500; /* Slightly emphasized text such as labels */
+  --font-weight-semibold: 600; /* Sub-headings and strong labels */
+  --font-weight-bold: 700; /* Headings and buttons */
+
+  --text-heading-size: 21px; /* Size for page, section and card headings */
+  --text-heading-weight: 700; /* Weight for headings */
+  --text-heading-lh: 1.3; /* Line height for headings */
+  --text-content-size: 14px; /* Size for body, small and caption text */
+  --text-content-weight: 400; /* Weight for regular content text */
+  --text-content-lh: 1.5; /* Line height for content text */
+
+  --text-page-heading-size: var(--text-heading-size); /* Page title; follows the heading size */
+  --text-section-heading-size: var(
+    --text-heading-size
+  ); /* Section title; follows the heading size */
+  --text-card-title-size: var(--text-heading-size); /* Card title; follows the heading size */
+  --text-body-size: var(--text-content-size); /* Main paragraph and form text */
+  --text-small-size: var(--text-content-size); /* Small text such as metadata */
+  --text-caption-size: var(--text-content-size); /* Captions and helper text */
+
+  /* Spacing */
+  --space-1: 4px; /* Tight gap, such as icon to label */
+  --space-2: 8px; /* Gap between related small elements */
+  --space-3: 12px; /* Gap between form fields and buttons */
+  --space-4: 16px; /* Standard gap and card padding */
+  --space-5: 20px; /* Roomier card padding */
+  --space-6: 24px; /* Gap between sections inside a card */
+  --space-8: 32px; /* Page side padding and large gaps */
+  --space-10: 40px; /* Large section spacing */
+  --space-12: 48px; /* Extra-large spacing between page areas */
+
+  /* Corner radius */
+  --radius-control: 8px; /* Corners of buttons and inputs */
+  --radius-card: 12px; /* Corners of cards and panels */
+  --radius-dialog: 18px; /* Corners of dialogs and modals */
+  --radius-pill: 999px; /* Fully rounded chips and badges */
+
+  /* Surfaces */
+  --color-bg-page: #ffffff; /* Background of the whole page */
+  --color-bg-section: #f7f8fa; /* Background of sections and table headers */
+  --color-bg-card: #ffffff; /* Background of cards and dialogs */
+  --color-bg-selected: #fff1e7; /* Background of selected items */
+
+  /* Text */
+  --color-text-body: #090b29; /* Main text and headings */
+  --color-text-secondary: #4b526b; /* Supporting text and descriptions */
+  --color-text-helper: #5a5f7a; /* Helper text, captions and timestamps */
+
+  /* Neutral grey */
+  --color-neutral-50: #fafafc; /* Lightest neutral, for subtle backgrounds */
+  --color-neutral-100: #f1f1f6; /* Light neutral fill for chips and inputs */
+  --color-neutral-200: #e6e6ee; /* Light neutral for dividers and card borders */
+  --color-neutral-300: #d8dce4; /* Neutral for input and outline-button borders */
+  --color-neutral-500: #9b99b7; /* Mid neutral for decorative use only */
+  --color-neutral-600: #5a5f7a; /* Dark neutral for helper text */
+  --color-neutral-700: #4b526b; /* Darker neutral for secondary text */
+  --color-neutral-900: #090b29; /* Darkest neutral, for main text */
+
+  /* Borders */
+  --color-border: #e6e6ee; /* Default border for cards and tables */
+  --color-border-strong: #d8dce4; /* Strong border for inputs and outline buttons */
+
+  /* Primary */
+  --color-primary: #c2410c; /* Primary button fill with accessible white text */
+  --color-primary-brand: #ff6208; /* Brand orange for icons and decoration */
+  --color-primary-soft: #fff1e7; /* Light orange highlight background */
+  --color-on-primary: #ffffff; /* Text and icon color on primary fills */
+  --color-primary-text: #c2410c; /* Orange text and links on light backgrounds */
+
+  /* Secondary */
+  --color-secondary-bg: #ffffff; /* Background of secondary buttons */
+  --color-secondary-border: #c8c6db; /* Border of secondary buttons */
+  --color-secondary-text: #090b29; /* Label color of secondary buttons */
+
+  /* Status */
+  --color-success: #0c8d35; /* Solid success icon and indicator color */
+  --color-success-bg: #e1f8e8; /* Success chip and banner background */
+  --color-success-text: #0a7a2e; /* Text on success backgrounds */
+  --color-warning: #f8c729; /* Solid warning icon and indicator color */
+  --color-warning-bg: #fff4d6; /* Warning chip and banner background */
+  --color-warning-border: #f5d58a; /* Border of warning banners */
+  --color-warning-text: #a15c00; /* Text on warning backgrounds */
+  --color-danger: #dc2626; /* Solid destructive and error color */
+  --color-danger-bg: #fff1f1; /* Error chip and banner background */
+  --color-danger-border: #f3c2c2; /* Border of error banners */
+  --color-danger-text: #c81e1e; /* Text on error backgrounds */
+  --color-info: #2554c7; /* Solid informational icon and indicator color */
+  --color-info-bg: #e6efff; /* Informational chip and banner background */
+  --color-info-text: #2554c7; /* Text on informational backgrounds */
+
+  /* Focus */
+  --color-focus-ring: #2563eb; /* Outline shown on keyboard focus */
+
+  /* Shadows */
+  --shadow-card: 0 7px 16px 0 rgb(0 0 0 / 4%); /* Shadow under cards */
+  --shadow-menu: 0 12px 32px -8px rgb(23 33 51 / 8%); /* Shadow under menus and popovers */
+  --shadow-dialog: 0 12px 32px 0 rgb(13 20 38 / 22%); /* Shadow under dialogs and modals */
+}
+
+.iy-page-content {
+  min-inline-size: 0;
+  color: var(--color-text-body);
+  background: var(--color-bg-page);
+  font-family: var(--font-family-base);
+}
+
+.iy-page-container {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 1280px;
+  margin-inline: auto;
+  padding: 24px var(--space-4);
+}
+
+.iy-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3) var(--space-6);
+  margin-block-end: var(--space-6);
+}
+
+.iy-intro {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.iy-title {
+  margin: 0;
+  font-size: var(--text-page-heading-size);
+  font-weight: var(--text-heading-weight);
+  line-height: var(--text-heading-lh);
+}
+
+.iy-description {
+  max-inline-size: 68ch;
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body-size);
+  font-weight: var(--text-content-weight);
+  line-height: var(--text-content-lh);
+}
+
+.iy-breadcrumbs {
+  grid-column: 1 / -1;
+}
+
+.iy-breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-small-size);
+  list-style: none;
+}
+
+.iy-breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.iy-breadcrumbs a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.iy-breadcrumbs [aria-current='page'] {
+  color: var(--color-text-body);
+  font-weight: var(--font-weight-semibold);
+}
+
+.iy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.iy-actions > * {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .iy-page-container {
+    padding-inline: var(--space-6);
+  }
+
+  .iy-header {
+    align-items: start;
+  }
+
+  .iy-header--actions {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .iy-actions {
+    justify-content: flex-end;
+    justify-self: end;
+    max-inline-size: min(42vw, 28rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .iy-page-container {
+    padding-block: var(--space-8);
+    padding-inline: var(--space-8);
+  }
+
+  .iy-header {
+    margin-block-end: var(--space-8);
+  }
+}
