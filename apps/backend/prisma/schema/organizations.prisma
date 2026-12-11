@@ -1,12 +1,12 @@
 // =====================================================================
-// ORGANIZATIONS - the company (the TENANT). Every company-owned table
+// ORGANIZATIONS - the organization (the TENANT). Every organization-owned table
 // added later will have organization_id pointing here.
-// A company row is created when the registration is SUBMITTED.
+// An organization row is created when the registration is SUBMITTED.
 // =====================================================================
 
 enum RegistrationStatus {
   SUBMITTED // waiting for iydeed staff to review
-  INFO_NEEDED // staff asked for changes; the company fixes and resubmits
+  INFO_NEEDED // staff asked for changes; the organization fixes and resubmits
   APPROVED // can use the platform
   REJECTED
 }

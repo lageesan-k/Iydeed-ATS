@@ -44,7 +44,7 @@ export class EnvironmentVariables {
   DATABASE_URL!: string;
 
   @IsUrl({ require_tld: false })
-  COMPANY_APP_URL!: string;
+  ORGANIZATION_APP_URL!: string;
 
   @IsUrl({ require_tld: false })
   JOBSEEKER_APP_URL!: string;
