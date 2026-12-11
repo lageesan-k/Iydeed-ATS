@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { ThemeProvider, ToastProvider, UnsavedChangesProvider } from '@iydeed/ui';
+import { Inter } from 'next/font/google';
+import { ThemeProvider, ToastProvider } from '@iydeed/ui';
 import './globals.css';
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-family-base' });
 
 export const metadata: Metadata = {
   title: 'iydeed ATS',
@@ -13,12 +16,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" data-theme="light" className="h-full antialiased">
+    <html lang="en" data-theme="light" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          <ToastProvider>
-            <UnsavedChangesProvider>{children}</UnsavedChangesProvider>
-          </ToastProvider>
+          <ToastProvider>{children}</ToastProvider>
         </ThemeProvider>
       </body>
     </html>

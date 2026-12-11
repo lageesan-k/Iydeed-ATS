@@ -1,12 +1,18 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
-import type { KeyboardEvent, ReactNode } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
+import type { KeyboardEvent, MouseEventHandler, ReactNode } from 'react';
 import { Avatar } from './components/avatar';
 
 export type ProfileMenuItem = {
   label: string;
   href: string;
+};
+
+type ProfileMenuLinkProps = {
+  href: string;
+  children: ReactNode;
+  onClick: MouseEventHandler<HTMLAnchorElement>;
 };
 
 export type ProfileMenuProps = {
@@ -15,9 +21,17 @@ export type ProfileMenuProps = {
   avatarAlt?: string;
   items: ProfileMenuItem[];
   footer?: ReactNode;
+  renderLink?: (props: ProfileMenuLinkProps) => ReactNode;
 };
 
-export function ProfileMenu({ name, avatarSrc, avatarAlt, items, footer }: ProfileMenuProps) {
+export function ProfileMenu({
+  name,
+  avatarSrc,
+  avatarAlt,
+  items,
+  footer,
+  renderLink,
+}: ProfileMenuProps) {
   const menuId = useId();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -60,11 +74,25 @@ export function ProfileMenu({ name, avatarSrc, avatarAlt, items, footer }: Profi
             <strong>{name}</strong>
           </div>
           <nav aria-label={`${name} profile menu`}>
-            {items.map((item) => (
-              <a href={item.href} key={`${item.href}-${item.label}`} onClick={() => setOpen(false)}>
-                {item.label}
-              </a>
-            ))}
+            {items.map((item) => {
+              const linkProps = {
+                href: item.href,
+                children: item.label,
+                onClick: () => setOpen(false),
+              };
+
+              return (
+                <Fragment key={`${item.href}-${item.label}`}>
+                  {renderLink ? (
+                    renderLink(linkProps)
+                  ) : (
+                    <a href={item.href} onClick={linkProps.onClick}>
+                      {item.label}
+                    </a>
+                  )}
+                </Fragment>
+              );
+            })}
           </nav>
           {footer && <div className="iy-profile-menu__footer">{footer}</div>}
         </div>

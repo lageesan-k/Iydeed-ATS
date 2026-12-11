@@ -5,19 +5,28 @@ export type PageBreadcrumb = {
   href?: string;
 };
 
+type PageHeaderLinkProps = {
+  href: string;
+  children: ReactNode;
+};
+
 export type PageHeaderProps = {
   title: string;
   id?: string;
   breadcrumbs?: PageBreadcrumb[];
   description?: string;
   actions?: ReactNode;
+  renderLink?: (props: PageHeaderLinkProps) => ReactNode;
 };
 
-export function PageHeader({ title, id, breadcrumbs = [], description, actions }: PageHeaderProps) {
-  if (!title.trim()) {
-    throw new TypeError('PageHeader requires a title.');
-  }
-
+export function PageHeader({
+  title,
+  id,
+  breadcrumbs = [],
+  description,
+  actions,
+  renderLink,
+}: PageHeaderProps) {
   return (
     <header className={`iy-header${actions ? ' iy-header--actions' : ''}`}>
       {breadcrumbs.length > 0 && (
@@ -30,6 +39,8 @@ export function PageHeader({ title, id, breadcrumbs = [], description, actions }
                   {index > 0 && <span aria-hidden="true">›</span>}
                   {isCurrentPage || !href ? (
                     <span aria-current={isCurrentPage ? 'page' : undefined}>{label}</span>
+                  ) : renderLink ? (
+                    renderLink({ href, children: label })
                   ) : (
                     <a href={href}>{label}</a>
                   )}
