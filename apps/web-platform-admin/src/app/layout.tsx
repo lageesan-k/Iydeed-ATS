@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { GeistSans } from 'geist/font/sans';
-import { GeistMono } from 'geist/font/mono';
+import { ThemeProvider, ToastProvider, UnsavedChangesProvider } from '@iydeed/ui';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -8,15 +7,20 @@ export const metadata: Metadata = {
   description: 'Applicant tracking and recruitment management system',
 };
 
-// Light mode is the only supported appearance for this application.
 export const viewport: Viewport = {
   colorScheme: 'light',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" data-theme="light" className="h-full antialiased">
+      <body className="min-h-full flex flex-col">
+        <ThemeProvider>
+          <ToastProvider>
+            <UnsavedChangesProvider>{children}</UnsavedChangesProvider>
+          </ToastProvider>
+        </ThemeProvider>
+      </body>
     </html>
   );
 }

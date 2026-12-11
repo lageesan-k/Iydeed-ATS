@@ -15,6 +15,5 @@ export function PageLayout({ header, children, labelledBy, frame }: PageLayoutPr
       {children}
     </PageContent>
   );
-
   return frame ? frame(page) : page;
 }

@@ -27,11 +27,7 @@ export function PageHeader({ title, id, breadcrumbs = [], description, actions }
               const isCurrentPage = index === breadcrumbs.length - 1;
               return (
                 <li key={`${label}-${index}`}>
-                  {index > 0 && (
-                    <span className="iy-breadcrumb-separator" aria-hidden="true">
-                      ›
-                    </span>
-                  )}
+                  {index > 0 && <span aria-hidden="true">›</span>}
                   {isCurrentPage || !href ? (
                     <span aria-current={isCurrentPage ? 'page' : undefined}>{label}</span>
                   ) : (
@@ -43,14 +39,12 @@ export function PageHeader({ title, id, breadcrumbs = [], description, actions }
           </ol>
         </nav>
       )}
-
       <div className="iy-intro">
         <h1 className="iy-title" id={id}>
           {title}
         </h1>
         {description && <p className="iy-description">{description}</p>}
       </div>
-
       {actions && <div className="iy-actions">{actions}</div>}
     </header>
   );

@@ -1,4 +1,6 @@
 import { PageHeader, PageLayout } from '@iydeed/ui';
+import { AccessibilityDemo } from './accessibility-demo';
+import { CommonFormDemo } from './common-form-demo';
 
 export default function TokenTestPage() {
   return (
@@ -45,6 +47,8 @@ export default function TokenTestPage() {
           optional description, and page actions. Below 768px, the actions appear beneath the title.
         </p>
       </section>
+      <CommonFormDemo />
+      <AccessibilityDemo />
     </PageLayout>
   );
 }
