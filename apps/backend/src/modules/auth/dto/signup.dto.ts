@@ -1,26 +1,15 @@
 import { Transform } from 'class-transformer';
-import {
-  Equals,
-  IsBoolean,
-  IsEmail,
-  IsNotEmpty,
-  IsString,
-  Matches,
-  MinLength,
-} from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class SignupDto {
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString()
-  @IsNotEmpty()
-  fullName!: string;
-
   @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
   @IsEmail()
+  @MaxLength(254)
   email!: string;
 
   @IsString()
   @MinLength(8)
+  @MaxLength(128)
   @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/, {
     message: 'Password must include uppercase, lowercase, and a number',
   })
@@ -29,8 +18,4 @@ export class SignupDto {
   @IsString()
   @IsNotEmpty()
   confirmPassword!: string;
-
-  @IsBoolean()
-  @Equals(true, { message: 'You must accept the terms of use' })
-  termsAccepted!: boolean;
 }

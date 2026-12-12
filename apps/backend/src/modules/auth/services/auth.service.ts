@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../database/prisma.service';
 import { SignupDto } from '../dto/signup.dto';
+import { SignupResponse } from '../dto/signup.response';
 import { PasswordService } from './password.service';
 
 function isUniqueConstraintError(error: unknown): boolean {
@@ -19,50 +20,48 @@ export class AuthService {
     private readonly passwordService: PasswordService,
   ) {}
 
-  async signup(dto: SignupDto) {
+  async signup(dto: SignupDto): Promise<SignupResponse> {
     if (dto.password !== dto.confirmPassword) {
-      throw new BadRequestException('Passwords do not match');
+      throw new BadRequestException({
+        message: 'Passwords do not match',
+        fieldErrors: { confirmPassword: 'Passwords do not match' },
+      });
     }
 
     const email = dto.email.trim().toLowerCase();
-    const fullName = dto.fullName.trim();
 
-    const existing = await this.prisma.appUser.findUnique({
-      where: { email },
-    });
+    const existing = await this.prisma.appUser.findUnique({ where: { email } });
 
-    if (existing && (existing.status !== 'NOT_VERIFIED' || existing.accountType !== 'JOB_SEEKER')) {
+    if (existing && existing.status !== 'NOT_VERIFIED') {
       throw new ConflictException('This email is already registered');
     }
 
     const passwordHash = await this.passwordService.hash(dto.password);
+    const termsAcceptedAt = new Date();
 
     if (existing) {
-      const updated = await this.prisma.appUser.update({
+      await this.prisma.appUser.update({
         where: { id: existing.id },
-        data: { fullName, passwordHash },
+        data: { passwordHash, termsAcceptedAt, accountType: 'JOB_SEEKER' },
       });
-
-      return { email: updated.email, status: updated.status };
+      return { email, status: 'NOT_VERIFIED' };
     }
 
     try {
-      const created = await this.prisma.appUser.create({
+      await this.prisma.appUser.create({
         data: {
-          fullName,
           email,
           passwordHash,
           accountType: 'JOB_SEEKER',
           status: 'NOT_VERIFIED',
+          termsAcceptedAt,
         },
       });
-
-      return { email: created.email, status: created.status };
+      return { email, status: 'NOT_VERIFIED' };
     } catch (error) {
       if (isUniqueConstraintError(error)) {
         throw new ConflictException('This email is already registered');
       }
-
       throw error;
     }
   }
