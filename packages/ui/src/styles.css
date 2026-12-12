@@ -3,12 +3,7 @@
   --background: var(--color-bg-page);
   --foreground: var(--color-text-body);
 
-  /* Typography */
-  --font-weight-regular: 400; /* Normal body text */
-  --font-weight-medium: 500; /* Slightly emphasized text such as labels */
-  --font-weight-semibold: 600; /* Sub-headings and strong labels */
-  --font-weight-bold: 700; /* Headings and buttons */
-
+  /* Typography (kept here: inside @theme every --text-* would become a font-size class) */
   --text-heading-lh: 1.3; /* Line height for headings */
   --text-content-weight: 400; /* Weight for regular content text */
   --text-content-lh: 1.5; /* Line height for content text */
@@ -24,7 +19,14 @@
   --text-section-heading-weight: 600;
   --text-card-title-weight: 600;
 
-  /* Spacing */
+  --text-avatar-sm: 12px;
+  --text-avatar-md: 14px;
+  --text-avatar-lg: 18px;
+  --text-dialog-close: 24px;
+  --text-empty-icon: 32px;
+  --text-error-code: 48px;
+
+  /* Spacing (Tailwind's own scale already matches: p-1 = 4px ... p-12 = 48px) */
   --space-1: 4px; /* Tight gap, such as icon to label */
   --space-2: 8px; /* Gap between related small elements */
   --space-3: 12px; /* Gap between form fields and buttons */
@@ -34,6 +36,25 @@
   --space-8: 32px; /* Page side padding and large gaps */
   --space-10: 40px; /* Large section spacing */
   --space-12: 48px; /* Extra-large spacing between page areas */
+}
+
+/*
+ * Design tokens that Tailwind turns into classes:
+ * bg-primary, text-text-secondary, border-border, rounded-card, shadow-card, font-semibold.
+ * Tailwind's default colors, font sizes, corner radius and shadows are removed,
+ * so only our tokens can be used.
+ */
+@theme static {
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  /* Font weight */
+  --font-weight-regular: 400; /* Normal body text */
+  --font-weight-medium: 500; /* Slightly emphasized text such as labels */
+  --font-weight-semibold: 600; /* Sub-headings and strong labels */
+  --font-weight-bold: 700; /* Headings and buttons */
 
   /* Corner radius */
   --radius-control: 8px; /* Corners of buttons and inputs */
@@ -53,7 +74,7 @@
   --color-text-secondary: #4b526b; /* Supporting text and descriptions */
   --color-text-helper: #5a5f7a; /* Helper text, captions and timestamps */
 
-  /* Neutral grey */
+  /* Neutral grey (use only inside this file; pages use the role colors) */
   --color-neutral-50: #fafafc; /* Lightest neutral, for subtle backgrounds */
   --color-neutral-100: #f1f1f6; /* Light neutral fill for chips and inputs */
   --color-neutral-200: #e6e6ee; /* Light neutral for dividers and card borders */
@@ -105,19 +126,31 @@
   --shadow-card: 0 7px 16px 0 rgb(0 0 0 / 4%); /* Shadow under cards */
   --shadow-menu: 0 12px 32px -8px rgb(23 33 51 / 8%); /* Shadow under menus and popovers */
   --shadow-dialog: 0 12px 32px 0 rgb(13 20 38 / 22%); /* Shadow under dialogs and modals */
-
-  --text-avatar-sm: 12px;
-  --text-avatar-md: 14px;
-  --text-avatar-lg: 18px;
-  --text-dialog-close: 24px;
-  --text-empty-icon: 32px;
-  --text-error-code: 48px;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-family-base);
+
+  /* Text styles: one class sets size, line height and weight */
+  --text-page-heading: var(--text-page-heading-size);
+  --text-page-heading--line-height: var(--text-heading-lh);
+  --text-page-heading--font-weight: var(--text-page-heading-weight);
+  --text-section-heading: var(--text-section-heading-size);
+  --text-section-heading--line-height: var(--text-heading-lh);
+  --text-section-heading--font-weight: var(--text-section-heading-weight);
+  --text-card-title: var(--text-card-title-size);
+  --text-card-title--line-height: var(--text-heading-lh);
+  --text-card-title--font-weight: var(--text-card-title-weight);
+  --text-body: var(--text-body-size);
+  --text-body--line-height: var(--text-content-lh);
+  --text-reading: var(--text-reading-size);
+  --text-reading--line-height: var(--text-content-lh);
+  --text-small: var(--text-small-size);
+  --text-small--line-height: var(--text-content-lh);
+  --text-caption: var(--text-caption-size);
+  --text-caption--line-height: var(--text-content-lh);
 }
 
 body {

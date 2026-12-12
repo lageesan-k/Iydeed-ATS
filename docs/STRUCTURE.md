@@ -243,7 +243,7 @@ apps/backend/
   package.json · nest-cli.json · tsconfig.json · .env.example
   prisma/
     schema/
-      schema.prisma  identity.prisma  organizations.prisma
+      schema.prisma  auth.prisma  organizations.prisma
       jobseekers.prisma  hiring.prisma  applications.prisma
       evaluation.prisma  offers.prisma  talent-pool.prisma
       billing.prisma  files.prisma  activity.prisma
