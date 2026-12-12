@@ -118,7 +118,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-family-base);
-  --font-mono: var(--font-geist-mono);
 }
 
 body {
@@ -264,7 +263,7 @@ body {
 }
 
 .iy-control:hover:not(:disabled) {
-  border-color: var(--color-neutral-500);
+  border-color: var(--color-text-helper);
 }
 
 .iy-control:disabled {
