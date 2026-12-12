@@ -65,7 +65,7 @@ Use these words everywhere: code, screens, Jira, PRs and messages.
 - **pnpm** (the version is in the root `package.json` -> `packageManager`)
 - **Docker Desktop**
 - **Git** with an **SSH key** added to your GitHub account
-- **VS Code** with these extensions: ESLint, Prettier, EditorConfig, Prisma
+- **VS Code** with these extensions: ESLint, Prettier, EditorConfig, Prisma, Tailwind CSS IntelliSense
 - In VS Code, turn on **File -> Auto Save**
 
 > This project uses **pnpm only**. Never run `npm install` - it creates a second lock file and breaks version consistency.
@@ -160,7 +160,7 @@ pnpm db:migrate
 
 ## 6. Shared UI and library versions
 
-- Shared components live in `packages/ui` and are imported as `@iydeed/ui/...`.
+- Shared components live in `packages/ui` and are imported from `@iydeed/ui`.
 - Build a component inside your website first. Move it to `packages/ui` only when a second website needs it.
 - `packages/ui` must not call the backend or import `next/link` - data comes in through props.
 - Main library versions (Next.js, React, TypeScript, Tailwind, Prisma) are set once in `pnpm-workspace.yaml` under `catalog:`.
@@ -205,12 +205,12 @@ src/
 |   |-- notifications/       -> Emails and reminders
 |   `-- activity-and-audit/  -> Activity history and audit log
 |-- modules/         -> FEATURES - one folder per feature
-|   |-- auth/        -> Sign in, registration, guards, account permissions
+|   |-- auth/        -> Sign up, sign in, email verification, guards, account permissions
 |   `-- jobs/        -> Jobs, job permissions
 `-- generated/       -> Prisma client (automatic, never commit)
 ```
 
-Placeholders (empty folders with a `.gitkeep` file): `shared/files`, `shared/notifications`, `shared/activity-and-audit`, `modules/auth`, `modules/jobs`. When real code is added to one, delete its `.gitkeep` in the same PR. Other feature folders are created when their feature starts.
+Placeholders (empty folders with a `.gitkeep` file): `shared/files`, `shared/notifications`, `shared/activity-and-audit`, `modules/jobs`. When real code is added to one, delete its `.gitkeep` in the same PR. Other feature folders are created when their feature starts.
 
 Never write your own upload, email, history or audit code - use the `shared/` modules.
 
@@ -285,7 +285,7 @@ These are **backend API** paths (called by the websites), not website pages. Ful
 
 | Area              | API path starts     | Example                                         |
 | ----------------- | ------------------- | ----------------------------------------------- |
-| Sign in, register | `/v1/auth/`         | `POST /v1/auth/jobseeker/login`                 |
+| Sign up, sign in  | `/v1/auth/`         | `POST /v1/auth/signin`                          |
 | Public (no login) | `/v1/public/`       | `GET /v1/public/jobs`                           |
 | Job seeker        | `/v1/jobseeker/`    | `POST /v1/jobseeker/applications`               |
 | Organization      | `/v1/organization/` | `POST /v1/organization/applications/:id/reject` |
@@ -295,7 +295,7 @@ These are **backend API** paths (called by the websites), not website pages. Ful
 
 - Public endpoints live **inside their feature module** (e.g. `modules/jobs/public-jobs.controller.ts`). There is no `public` module.
 - **One controller per website** when the websites have different guards, actions or response shapes (e.g. `applications`).
-- **One controller** when they are the same (e.g. `login`).
+- **One controller** when they are the same (e.g. `auth`: sign up and sign in work the same for every account type, so the path is `/v1/auth/signup`, never `/v1/auth/jobseeker/...`).
 - Do not write `v1` in `@Controller()` - it is added automatically. Write `@Controller('organization/jobs')`.
 - Actions inside one job always use `/v1/organization/jobs/:jobId/...` so the job permission check can find the job.
 
@@ -325,6 +325,7 @@ Every request passes three checks, in this order:
 1. **A module changes only its own tables.** To **show** related data (e.g. job title, organization name), read it with a Prisma `select` across relations. To **change** another module's data, or to use its rules (e.g. "is this job open?"), call that module's exported service.
 2. **Shared code goes in `common/` or `shared/`.** Do not copy helpers between modules.
 3. **Only `applications/pipeline` changes an application's status.** Other modules call it.
+4. **`auth` owns accounts** for every account type: email, password, email verification, sign in, account status. Other modules store details about the person (job seeker profile, organization, admin profile) and never create or change accounts themselves.
 
 ### 8.7 Starting a new module
 
@@ -391,6 +392,25 @@ Big features can be split into sub-folders by area (e.g. `interviews/assessment/
 5. **Success and step screens are components, not routes.** A status (Submitted, Closed) shows inside the page.
 6. **Sub-page or dialog?** Opened from an email link, or has its own content -> sub-page. Small form -> dialog.
 7. **Same name everywhere:** the Figma screen, the route folder, the feature and the backend module use the words from section 2.
+
+### 9.4 Styling
+
+- `packages/ui/src/styles.css` holds all design tokens and the shared component styles (`iy-*`).
+- Pages use Tailwind for layout only (flex, grid, gap, padding, width).
+- Colors, text sizes, corner radius and shadows come only from token classes:
+  - Colors: `bg-primary`, `text-text-secondary`, `border-border`, `bg-bg-section`
+  - Text: `text-page-heading`, `text-section-heading`, `text-card-title`, `text-body`, `text-small`, `text-caption`
+  - Shape: `rounded-control`, `rounded-card`, `rounded-dialog`, `shadow-card`
+- Spacing uses Tailwind's normal scale (`p-4`, `gap-2`); it already matches our tokens.
+- Pages use role colors only. `neutral-*` colors are for `styles.css` only.
+- Not allowed:
+  - Square-bracket values: `bg-[#c2410c]`, `text-[15px]`
+  - Page-specific CSS files
+  - Styling with IDs
+  - Restyling shared components with Tailwind classes
+- Watch out: `text-body` is the text **size**; `text-text-body` is the text **color**.
+- If the same block appears on two pages, make it a component.
+- New token? Add it to `styles.css` in the same PR, never a raw value on the page.
 
 ## 10. Branches
 
