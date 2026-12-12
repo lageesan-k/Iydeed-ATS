@@ -343,7 +343,7 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
 
-  apps/web-company:
+  apps/web-jobseeker:
     dependencies:
       '@iydeed/ui':
         specifier: workspace:*
@@ -386,7 +386,7 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
 
-  apps/web-jobseeker:
+  apps/web-organization:
     dependencies:
       '@iydeed/ui':
         specifier: workspace:*
