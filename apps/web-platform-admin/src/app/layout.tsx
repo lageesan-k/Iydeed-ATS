@@ -1,17 +1,27 @@
-import type { Metadata } from 'next';
-import { GeistSans } from 'geist/font/sans';
-import { GeistMono } from 'geist/font/mono';
+import type { Metadata, Viewport } from 'next';
+import { Inter } from 'next/font/google';
+import { ThemeProvider, ToastProvider } from '@iydeed/ui';
 import './globals.css';
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-family-base' });
 
 export const metadata: Metadata = {
   title: 'iydeed ATS',
   description: 'Applicant tracking and recruitment management system',
 };
 
+export const viewport: Viewport = {
+  colorScheme: 'light',
+};
+
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" data-theme="light" className={`${inter.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col">
+        <ThemeProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </ThemeProvider>
+      </body>
     </html>
   );
 }
