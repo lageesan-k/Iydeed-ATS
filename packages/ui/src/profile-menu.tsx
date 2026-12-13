@@ -17,6 +17,7 @@ type ProfileMenuLinkProps = {
 
 export type ProfileMenuProps = {
   name: string;
+  subtitle?: string;
   avatarSrc?: string;
   avatarAlt?: string;
   items: ProfileMenuItem[];
@@ -26,6 +27,7 @@ export type ProfileMenuProps = {
 
 export function ProfileMenu({
   name,
+  subtitle,
   avatarSrc,
   avatarAlt,
   items,
@@ -64,14 +66,20 @@ export function ProfileMenu({
         onClick={() => setOpen((current) => !current)}
       >
         <Avatar name={name} src={avatarSrc} alt={avatarAlt ?? ''} size="sm" />
-        <span>{name}</span>
+        <span className="iy-profile-menu__trigger-text">
+          <span className="iy-profile-menu__name">{name}</span>
+          {subtitle && <span className="iy-profile-menu__subtitle">{subtitle}</span>}
+        </span>
         <span aria-hidden="true">▾</span>
       </button>
       {open && (
         <div className="iy-profile-menu__panel" id={menuId}>
           <div className="iy-profile-menu__identity">
             <Avatar name={name} src={avatarSrc} alt={avatarAlt ?? ''} />
-            <strong>{name}</strong>
+            <span className="iy-profile-menu__trigger-text">
+              <strong>{name}</strong>
+              {subtitle && <span className="iy-profile-menu__subtitle">{subtitle}</span>}
+            </span>
           </div>
           <nav aria-label={`${name} profile menu`}>
             {items.map((item) => {
