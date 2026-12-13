@@ -913,6 +913,23 @@ body {
   cursor: pointer;
 }
 
+.iy-profile-menu__trigger-text {
+  display: grid;
+  text-align: start;
+  line-height: 1.25;
+}
+
+.iy-profile-menu__name {
+  font-size: var(--text-body-size);
+  font-weight: var(--font-weight-semibold);
+}
+
+.iy-profile-menu__subtitle {
+  color: var(--color-text-helper);
+  font-size: var(--text-caption-size);
+  font-weight: var(--font-weight-regular);
+}
+
 .iy-profile-menu__trigger:hover,
 .iy-profile-menu__trigger[aria-expanded='true'] {
   background: var(--color-bg-section);

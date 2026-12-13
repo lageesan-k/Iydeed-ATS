@@ -401,6 +401,7 @@ Big features can be split into sub-folders by area (e.g. `interviews/assessment/
   - Colors: `bg-primary`, `text-text-secondary`, `border-border`, `bg-bg-section`
   - Text: `text-page-heading`, `text-section-heading`, `text-card-title`, `text-body`, `text-small`, `text-caption`
   - Shape: `rounded-control`, `rounded-card`, `rounded-dialog`, `shadow-card`
+  - Icons come only from `lucide-react` (no hand-drawn or copied `<svg>`). Size `18` in sidebars and lists, `20` in the top bar, `strokeWidth={1.75}`. Icons always have `aria-hidden="true"`; the button or link carries the label.
 - Spacing uses Tailwind's normal scale (`p-4`, `gap-2`); it already matches our tokens.
 - Pages use role colors only. `neutral-*` colors are for `styles.css` only.
 - Not allowed:
