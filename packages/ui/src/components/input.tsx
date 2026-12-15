@@ -9,9 +9,20 @@ export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> & {
   label: ReactNode;
   helperText?: ReactNode;
   error?: ReactNode;
+  leadingIcon?: ReactNode;
+  trailing?: ReactNode;
 };
 
-export function Input({ id, label, helperText, error, className = '', ...props }: InputProps) {
+export function Input({
+  id,
+  label,
+  helperText,
+  error,
+  leadingIcon,
+  trailing,
+  className = '',
+  ...props
+}: InputProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const inheritedError = useFieldError(props.name ?? inputId);
@@ -23,18 +34,42 @@ export function Input({ id, label, helperText, error, className = '', ...props }
       .filter(Boolean)
       .join(' ') || undefined;
 
+  const control = (
+    <input
+      {...props}
+      id={inputId}
+      className={[
+        'iy-control',
+        leadingIcon ? 'iy-control--with-leading-icon' : '',
+        trailing ? 'iy-control--with-trailing-icon' : '',
+        fieldError ? 'iy-control--error' : '',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      aria-invalid={fieldError ? true : props['aria-invalid']}
+      aria-describedby={describedBy}
+    />
+  );
+
   return (
     <div className="iy-field">
       <FormLabel htmlFor={inputId} required={props.required}>
         {label}
       </FormLabel>
-      <input
-        {...props}
-        id={inputId}
-        className={`iy-control${fieldError ? ' iy-control--error' : ''}${className ? ` ${className}` : ''}`}
-        aria-invalid={fieldError ? true : props['aria-invalid']}
-        aria-describedby={describedBy}
-      />
+      {leadingIcon || trailing ? (
+        <div className="iy-control-wrap">
+          {leadingIcon && (
+            <span className="iy-control-wrap__leading" aria-hidden="true">
+              {leadingIcon}
+            </span>
+          )}
+          {control}
+          {trailing && <span className="iy-control-wrap__trailing">{trailing}</span>}
+        </div>
+      ) : (
+        control
+      )}
       {helperText && (
         <div className="iy-field__helper" id={helperId}>
           {helperText}
