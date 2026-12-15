@@ -1,16 +1,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, FileText, ListChecks, Search, UserPlus } from 'lucide-react';
+import { ArrowLeft, UserPlus } from 'lucide-react';
 import { Stepper } from '@iydeed/ui';
 import { CreateAccountForm } from '../components/create-account-form';
 
 const STEPS = [{ label: 'Create Account' }, { label: 'Verify Email' }, { label: 'Setup Profile' }];
-
-const BENEFITS = [
-  { icon: Search, text: 'Discover roles from verified companies' },
-  { icon: FileText, text: 'Apply quickly with your saved profile' },
-  { icon: ListChecks, text: 'Track your applications and interviews' },
-];
 
 export function CreateAccountView() {
   return (
@@ -23,43 +17,35 @@ export function CreateAccountView() {
         Back
       </Link>
 
-      <Image alt="iydeed" height={65} priority src="/iydeed-logo.svg" width={160} />
+      <Image
+        alt="iydeed"
+        className="-my-4"
+        height={65}
+        priority
+        src="/iydeed-logo.svg"
+        width={160}
+      />
 
       <div className="w-full max-w-md">
         <Stepper currentStep={0} label="Sign up progress" steps={STEPS} />
       </div>
 
       <section className="grid w-full max-w-[1040px] overflow-hidden rounded-dialog border border-border bg-bg-card shadow-menu md:grid-cols-[5fr_7fr]">
-        <aside className="relative isolate flex flex-col justify-center overflow-hidden bg-linear-to-br from-primary-brand to-primary px-8 py-7 text-on-primary sm:px-10">
-          <span
-            aria-hidden="true"
-            className="absolute -right-16 -top-16 -z-10 size-56 rounded-pill bg-on-primary/10"
-          />
-          <span
-            aria-hidden="true"
-            className="absolute -bottom-20 -left-12 -z-10 size-48 rounded-pill bg-on-primary/10"
-          />
-
-          <div className="flex max-w-sm flex-col gap-8">
-            <div className="flex flex-col gap-4">
-              <span className="flex size-12 items-center justify-center rounded-card bg-on-primary/15 ring-1 ring-on-primary/30">
-                <UserPlus aria-hidden="true" size={24} />
-              </span>
-              <h1 className="text-page-heading">Create Your Account</h1>
-              <p className="text-reading text-on-primary/90">
-                Join iydeed to find jobs that match your skills and apply in minutes.
-              </p>
-            </div>
-
-            <ul className="hidden flex-col divide-y divide-on-primary/15 rounded-card bg-on-primary/10 ring-1 ring-on-primary/20 backdrop-blur-sm md:flex">
-              {BENEFITS.map(({ icon: Icon, text }) => (
-                <li className="flex items-center gap-3 px-4 py-3 text-body font-medium" key={text}>
-                  <Icon aria-hidden="true" className="shrink-0" size={18} />
-                  {text}
-                </li>
-              ))}
-            </ul>
-          </div>
+        <aside className="flex flex-col items-center justify-center gap-3 bg-primary-brand/25 px-8 py-10 text-center">
+          <span className="mb-3 flex size-20 items-center justify-center rounded-card bg-bg-card/70 text-primary-brand">
+            <UserPlus aria-hidden="true" size={40} />
+          </span>
+          <h1 className="text-section-heading">Create Your Account</h1>
+          <p className="max-w-60 text-text-secondary">
+            Get started with your iydeed ATS workspace.
+          </p>
+          <span aria-hidden="true" className="mt-3 flex items-center">
+            <span className="size-2.5 rounded-pill bg-primary-brand" />
+            <span className="h-px w-3 bg-border" />
+            <span className="size-2.5 rounded-pill bg-border" />
+            <span className="h-px w-3 bg-border" />
+            <span className="size-2.5 rounded-pill bg-border" />
+          </span>
         </aside>
 
         <div className="flex flex-col justify-center px-6 py-7 sm:px-12">
