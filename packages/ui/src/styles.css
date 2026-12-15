@@ -309,6 +309,14 @@ body {
   border-color: var(--color-danger);
 }
 
+.iy-control.iy-control--with-leading-icon {
+  padding-left: 2.75rem;
+}
+
+.iy-control.iy-control--with-trailing-icon {
+  padding-right: 2.75rem;
+}
+
 .iy-textarea {
   min-block-size: 112px;
   resize: vertical;
