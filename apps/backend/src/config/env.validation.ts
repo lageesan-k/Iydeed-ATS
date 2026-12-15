@@ -3,6 +3,7 @@ import {
   IsEnum,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   IsUrl,
   Matches,
@@ -56,6 +57,30 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   CORS_ORIGINS!: string;
+
+  @Matches(/^rediss?:\/\//, { message: 'REDIS_URL must start with redis://' })
+  REDIS_URL!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  SMTP_HOST!: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  SMTP_PORT!: number;
+
+  @IsOptional()
+  @IsString()
+  SMTP_USER?: string;
+
+  @IsOptional()
+  @IsString()
+  SMTP_PASSWORD?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  MAIL_FROM!: string;
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {
@@ -69,6 +94,17 @@ export function validateEnv(config: Record<string, unknown>): EnvironmentVariabl
     .filter((origin) => !isURL(origin, { require_tld: false }));
   if (env.CORS_ORIGINS && badOrigins.length > 0) {
     messages.push(`CORS_ORIGINS has invalid addresses: ${badOrigins.join(', ')}`);
+  }
+
+  const mailpitHosts = ['localhost', '127.0.0.1', 'mailpit'];
+  if (
+    env.NODE_ENV !== NodeEnv.Production &&
+    env.SMTP_HOST &&
+    !mailpitHosts.includes(env.SMTP_HOST)
+  ) {
+    messages.push(
+      'SMTP_HOST must be Mailpit (localhost) outside production, so no real email is sent',
+    );
   }
 
   if (messages.length > 0) {
