@@ -555,11 +555,27 @@ body {
 
 .iy-stepper ol {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+  flex-wrap: nowrap;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.iy-stepper__step {
+  position: relative;
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 0;
+  justify-content: center;
+}
+
+.iy-stepper__connector {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-start: calc(50% + 14px);
+  inline-size: calc(100% - 28px);
+  border-block-start: 1px solid var(--color-border);
 }
 
 .iy-stepper__step > span,
@@ -567,6 +583,12 @@ body {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+}
+
+.iy-stepper__step > span:not(.iy-stepper__connector) {
+  flex-direction: column;
+  max-inline-size: 100%;
+  text-align: center;
 }
 
 .iy-stepper__button {
@@ -577,12 +599,15 @@ body {
   font: inherit;
   text-align: start;
   cursor: pointer;
+  flex-direction: column;
+  max-inline-size: 100%;
+  text-align: center;
 }
 
 .iy-stepper__number {
   display: inline-grid;
-  inline-size: 30px;
-  block-size: 30px;
+  inline-size: 28px;
+  block-size: 28px;
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid var(--color-border-strong);
@@ -599,16 +624,31 @@ body {
 
 .iy-stepper__copy {
   display: grid;
+  min-inline-size: 0;
+  justify-items: center;
   gap: var(--space-1);
 }
 
 .iy-stepper__label {
   font-weight: var(--font-weight-medium);
+  font-size: var(--text-small-size);
+  overflow-wrap: anywhere;
 }
 
 .iy-stepper__description {
   color: var(--color-text-helper);
   font-size: var(--text-small-size);
+}
+
+@media (max-width: 480px) {
+  .iy-stepper__step > span,
+  .iy-stepper__button {
+    gap: var(--space-1);
+  }
+
+  .iy-stepper__label {
+    font-size: var(--text-caption-size);
+  }
 }
 
 .iy-dialog {
