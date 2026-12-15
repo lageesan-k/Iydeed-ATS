@@ -196,6 +196,13 @@ body {
     color 120ms ease;
 }
 
+/* Icons inside a button sit on the same line as the text. */
+.iy-button > span:not(.iy-spinner) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .iy-button--primary {
   color: var(--color-on-primary);
   background: var(--color-primary);
@@ -315,6 +322,28 @@ body {
 
 .iy-control.iy-control--with-trailing-icon {
   padding-right: 2.75rem;
+}
+
+.iy-control-wrap {
+  position: relative;
+}
+
+.iy-control-wrap__leading,
+.iy-control-wrap__trailing {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  transform: translateY(-50%);
+  color: var(--color-text-secondary);
+}
+
+.iy-control-wrap__leading {
+  left: 0.875rem;
+  pointer-events: none;
+}
+
+.iy-control-wrap__trailing {
+  right: 0.75rem;
 }
 
 .iy-textarea {
@@ -563,18 +592,42 @@ body {
 
 .iy-stepper ol {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Steps share the width equally; a line joins each step to the one before it. */
+.iy-stepper__step {
+  position: relative;
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 0;
+  justify-content: center;
+}
+
+.iy-stepper__step:not(:first-child)::before {
+  position: absolute;
+  inset-block-start: 15px;
+  inset-inline: calc(-50% + 24px) calc(50% + 24px);
+  block-size: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  content: '';
+}
+
+.iy-stepper__step--current:not(:first-child)::before,
+.iy-stepper__step--complete:not(:first-child)::before {
+  background: var(--color-primary);
+}
+
 .iy-stepper__step > span,
 .iy-stepper__button {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: var(--space-2);
+  text-align: center;
 }
 
 .iy-stepper__button {
@@ -583,19 +636,21 @@ body {
   color: inherit;
   background: transparent;
   font: inherit;
-  text-align: start;
   cursor: pointer;
 }
 
 .iy-stepper__number {
   display: inline-grid;
-  inline-size: 30px;
-  block-size: 30px;
+  inline-size: 32px;
+  block-size: 32px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid var(--color-border-strong);
+  border: 2px solid var(--color-border);
   border-radius: var(--radius-circle);
-  color: var(--color-text-secondary);
+  color: var(--color-text-helper);
+  background: var(--color-bg-card);
+  font-size: var(--text-small-size);
+  font-weight: var(--font-weight-semibold);
 }
 
 .iy-stepper__step--current .iy-stepper__number,
@@ -605,13 +660,25 @@ body {
   background: var(--color-primary);
 }
 
+.iy-stepper__step--current .iy-stepper__number {
+  box-shadow: 0 0 0 4px var(--color-primary-soft);
+}
+
 .iy-stepper__copy {
   display: grid;
   gap: var(--space-1);
 }
 
 .iy-stepper__label {
+  color: var(--color-text-helper);
+  font-size: var(--text-small-size);
   font-weight: var(--font-weight-medium);
+}
+
+.iy-stepper__step--current .iy-stepper__label,
+.iy-stepper__step--complete .iy-stepper__label {
+  color: var(--color-text-body);
+  font-weight: var(--font-weight-semibold);
 }
 
 .iy-stepper__description {
