@@ -1,0 +1,46 @@
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+enum WorkMode {
+  ON_SITE
+  REMOTE
+  HYBRID
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+}
+
+model Job {
+  id                     String         @id @default(uuid()) @db.Uuid
+  organizationId         String         @map("organization_id") @db.Uuid
+  title                  String
+  category               String
+  location               String
+  workMode               WorkMode       @map("work_mode")
+  employmentType         EmploymentType @map("employment_type")
+  numberOfVacancies      Int            @default(1) @map("number_of_vacancies")
+  salaryMinimum          Decimal?       @map("salary_minimum") @db.Decimal(12, 2)
+  salaryMaximum          Decimal?       @map("salary_maximum") @db.Decimal(12, 2)
+  showSalaryToJobSeekers Boolean        @default(false) @map("show_salary_to_job_seekers")
+  summary                String         @default("")
+  responsibilities       String         @default("")
+  requiredQualifications String         @default("") @map("required_qualifications")
+  requiredSkills         String         @default("") @map("required_skills")
+  requiredExperience     String         @default("") @map("required_experience")
+  applicationDeadline    DateTime       @map("application_deadline") @db.Date
+  status                 JobStatus      @default(DRAFT)
+  createdAt              DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+  @@map("jobs")
+}
