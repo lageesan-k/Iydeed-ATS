@@ -640,7 +640,7 @@ body {
 }
 
 .iy-stepper__number {
-    position: relative;
+  position: relative;
   z-index: 1;
   display: inline-grid;
   inline-size: 32px;
