@@ -58,3 +58,5 @@ export { ErrorPage } from './error-pages/error-page';
 export type { ErrorPageProps } from './error-pages/error-page';
 export { AccessDeniedPage } from './error-pages/access-denied';
 export type { AccessDeniedPageProps } from './error-pages/access-denied';
+export { GoogleButton } from './components/google-button';
+export type { GoogleButtonProps } from './components/google-button';
