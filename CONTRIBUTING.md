@@ -131,6 +131,7 @@ pnpm dev
 | `docker compose up -d`                 | Start the local services                                               |
 | `pnpm install`                         | Install all libraries                                                  |
 | `pnpm db:migrate`                      | Apply new database migrations + generate the client (after every pull) |
+| `pnpm --filter backend db:seed`        | Add the development organization used by job drafts                    |
 | `pnpm dev`                             | Run everything together                                                |
 | `pnpm --filter backend dev`            | Run only the backend                                                   |
 | `pnpm --filter web-organization dev`   | Run only the organization website                                      |

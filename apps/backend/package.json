@@ -22,6 +22,7 @@
     "db:migrate": "prisma migrate deploy && prisma generate --no-hints",
     "db:migration:new": "prisma migrate dev --create-only",
     "db:generate": "prisma generate --no-hints",
+    "db:seed": "pnpm run build && node dist/database/seed-development.js",
     "db:studio": "prisma studio"
   },
   "dependencies": {

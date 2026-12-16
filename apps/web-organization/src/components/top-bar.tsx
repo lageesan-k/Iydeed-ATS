@@ -36,34 +36,42 @@ export default function TopBar({
   ];
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between border-b border-border bg-bg-card px-6">
-      <div className="flex items-center gap-4">
+    <header className="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between border-b border-border bg-bg-card px-3 sm:px-6">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-4">
         <Link href="/" aria-label="iydeed home" className="flex items-center rounded-control">
           <Image src="/iydeed-logo.svg" alt="iydeed" width={92} height={24} priority />
         </Link>
         <span className="h-6 w-px bg-border" aria-hidden="true" />
-        <span className="text-body text-text-secondary">Organization Workspace</span>
+        <span className="hidden text-body text-text-secondary md:inline">
+          Organization Workspace
+        </span>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2 rounded-control border border-border px-3 py-1.5">
+      <div className="flex min-w-0 items-center gap-1 sm:gap-2 md:gap-4">
+        <div className="flex min-w-0 items-center gap-1 rounded-control border border-border px-2 py-1.5 sm:gap-2 sm:px-3">
           <Avatar
             name={displayOrganizationName}
             src={logoUrl}
             alt={`${displayOrganizationName} logo`}
             size="sm"
           />
-          <span className="text-body font-semibold text-text-body">{displayOrganizationName}</span>
+          <span className="hidden max-w-36 truncate text-body font-semibold text-text-body sm:block">
+            {displayOrganizationName}
+          </span>
         </div>
 
         {/* TODO US-123: the messages icon opens my conversations */}
-        <button type="button" aria-label="Messages" className={iconButtonClass}>
+        <button type="button" aria-label="Messages" className={`${iconButtonClass} hidden md:flex`}>
           <MessageSquare size={20} strokeWidth={1.75} aria-hidden="true" />
         </button>
 
         {/* TODO US-108: the bell opens the notification list. Unread dot: a small bg-primary-brand dot
             on top of Bell, shown only when there are unread notifications (not the BellDot icon). */}
-        <button type="button" aria-label="Notifications" className={iconButtonClass}>
+        <button
+          type="button"
+          aria-label="Notifications"
+          className={`${iconButtonClass} hidden md:flex`}
+        >
           <Bell size={20} strokeWidth={1.75} aria-hidden="true" />
         </button>
 
