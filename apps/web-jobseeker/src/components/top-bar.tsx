@@ -3,43 +3,31 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Bell } from 'lucide-react';
 import { ProfileMenu } from '@iydeed/ui';
+import { MobileMenu } from './mobile-menu';
+import { isActivePath, signedInLinks, signedOutLinks } from './navigation-links';
 
 export type TopBarProps = {
   signedIn?: boolean;
 };
 
-function isActivePath(pathname: string, href: string) {
-  if (pathname === href) return true;
-  return pathname.startsWith(`${href}/`);
-}
+const profileItems = [
+  { label: 'Profile', href: '/profile' },
+  { label: 'Settings', href: '/settings' },
+  // TODO US-031: Sign out is an action (ends the session), not a page
+  { label: 'Sign out', href: '/sign-out' },
+];
 
 export function TopBar({ signedIn = false }: TopBarProps) {
   const pathname = usePathname();
-
-  const signedOutLinks = [
-    { label: 'Find jobs', href: '/jobs' },
-    { label: 'Companies', href: '/companies' },
-  ];
-
-  const signedInLinks = [
-    { label: 'Find jobs', href: '/jobs' },
-    { label: 'Saved jobs', href: '/saved-jobs' },
-    { label: 'Companies', href: '/companies' },
-    { label: 'My applications', href: '/applications' },
-  ];
-
-  const navigationLinks = signedIn ? signedInLinks : signedOutLinks;
-
-  const profileItems = [
-    { label: 'Profile', href: '/profile' },
-    { label: 'Settings', href: '/settings' },
-  ];
+  const links = signedIn ? signedInLinks : signedOutLinks;
 
   return (
-    <header className="flex h-16 items-center border-b border-border bg-bg-page px-8">
+    <header className="flex h-16 items-center border-b border-border bg-bg-page px-4 sm:px-8">
       <div className="mx-auto flex w-full max-w-screen-2xl items-center justify-between gap-6">
         <div className="flex items-center gap-6">
+          <MobileMenu links={links} pathname={pathname} />
           <Link href="/" aria-label="iydeed home" className="flex items-center rounded-control">
             <Image
               src="/iydeed-logo.svg"
@@ -50,23 +38,19 @@ export function TopBar({ signedIn = false }: TopBarProps) {
               priority
             />
           </Link>
-
-          <nav aria-label="Main navigation" className="flex items-center gap-6">
-            {navigationLinks.map((item) => {
-              const active = isActivePath(pathname, item.href);
-              const exactMatch = pathname === item.href;
+          <nav aria-label="Main navigation" className="hidden items-center gap-6 md:flex">
+            {links.map((link) => {
+              const active = isActivePath(pathname, link.href);
               return (
                 <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={exactMatch ? 'page' : undefined}
-                  className={
-                    active
-                      ? 'border-b-2 border-primary-brand py-4 text-body font-bold text-text-body no-underline'
-                      : 'border-b-2 border-transparent py-4 text-body font-medium text-text-body no-underline'
-                  }
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`border-b-2 py-4 text-body text-text-body no-underline ${
+                    active ? 'border-primary-brand font-bold' : 'border-transparent font-medium'
+                  }`}
                 >
-                  {item.label}
+                  {link.label}
                 </Link>
               );
             })}
@@ -74,27 +58,16 @@ export function TopBar({ signedIn = false }: TopBarProps) {
         </div>
 
         {signedIn ? (
-          <div className="flex items-center gap-4">
-            <span
-              role="img"
+          <div className="flex items-center gap-2 sm:gap-4">
+            {/* TODO US-108: the bell opens the notification list */}
+            <button
+              type="button"
               aria-label="Notifications"
-              className="flex h-10 w-10 items-center justify-center rounded-control text-text-secondary"
+              className="flex h-10 w-10 items-center justify-center rounded-control text-text-secondary transition-colors hover:bg-bg-section hover:text-text-body"
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-                <path d="M10 21h4" />
-              </svg>
-            </span>
+              <Bell aria-hidden="true" size={20} strokeWidth={1.75} />
+            </button>
+            {/* TODO US-031: the name and photo come from GET /v1/auth/me */}
             <ProfileMenu
               name="Job seeker"
               items={profileItems}
@@ -107,13 +80,13 @@ export function TopBar({ signedIn = false }: TopBarProps) {
             />
           </div>
         ) : (
-          <nav aria-label="Account navigation" className="flex items-center gap-6">
-            <Link href="/signin" className="text-body font-medium text-text-body no-underline">
+          <nav aria-label="Account" className="flex items-center gap-4 sm:gap-6">
+            <Link href="/sign-in" className="text-body font-medium text-text-body no-underline">
               Sign in
             </Link>
             <Link
-              href="/signup"
-              className="rounded-control text-body font-semibold text-primary-text no-underline"
+              href="/create-account"
+              className="text-body font-semibold text-primary-text no-underline"
             >
               Create account
             </Link>
