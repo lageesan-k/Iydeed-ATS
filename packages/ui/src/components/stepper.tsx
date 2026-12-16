@@ -37,9 +37,6 @@ export function Stepper({ steps, currentStep, label = 'Progress', onStepChange }
               className={`iy-stepper__step iy-stepper__step--${state}`}
               key={`${step.label}-${index}`}
             >
-              {index < steps.length - 1 && (
-                <span className="iy-stepper__connector" aria-hidden="true" />
-              )}
               {onStepChange && index < currentStep ? (
                 <button
                   type="button"
