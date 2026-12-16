@@ -24,11 +24,12 @@ function validDetails(): SaveJobDetailsDto {
     salaryMinimum: 100000,
     salaryMaximum: 150000,
     showSalaryToJobSeekers: false,
-    summary: '',
-    responsibilities: '',
-    requiredQualifications: '',
-    requiredSkills: '',
-    requiredExperience: '',
+    requiredExperience: '2+ years',
+    description: '',
+    responsibilities: [],
+    requirements: [],
+    preferredQualifications: [],
+    benefits: [],
     applicationDeadline: futureDate(),
   };
 }
@@ -38,21 +39,24 @@ function savedJob(details: SaveJobDetailsDto): Job {
   return {
     id: '00000000-0000-4000-8000-000000000002',
     organizationId: DEVELOPMENT_ORGANIZATION_ID,
-    title: details.title,
-    category: details.category,
-    location: details.location,
-    workMode: details.workMode,
-    employmentType: details.employmentType,
-    numberOfVacancies: details.numberOfVacancies,
+    title: details.title ?? '',
+    category: details.category ?? null,
+    location: details.location ?? '',
+    workMode: details.workMode ?? null,
+    employmentType: details.employmentType ?? null,
+    numberOfVacancies: details.numberOfVacancies ?? 1,
     salaryMinimum: null,
     salaryMaximum: null,
-    showSalaryToJobSeekers: details.showSalaryToJobSeekers,
-    summary: details.summary ?? '',
-    responsibilities: details.responsibilities ?? '',
-    requiredQualifications: details.requiredQualifications ?? '',
-    requiredSkills: details.requiredSkills ?? '',
-    requiredExperience: details.requiredExperience ?? '',
-    applicationDeadline: new Date(`${details.applicationDeadline}T00:00:00.000Z`),
+    showSalaryToJobSeekers: details.showSalaryToJobSeekers ?? false,
+    requiredExperience: details.requiredExperience ?? null,
+    description: details.description ?? '',
+    responsibilities: details.responsibilities ?? [],
+    requirements: details.requirements ?? [],
+    preferredQualifications: details.preferredQualifications ?? [],
+    benefits: details.benefits ?? [],
+    applicationDeadline: details.applicationDeadline
+      ? new Date(`${details.applicationDeadline}T00:00:00.000Z`)
+      : null,
     status: 'DRAFT',
     createdAt: now,
     updatedAt: now,
@@ -63,12 +67,18 @@ describe('JobsService', () => {
   const createJob = jest.fn();
   const updateJob = jest.fn();
   const findJob = jest.fn();
+  const findJobs = jest.fn();
+  const deleteJobs = jest.fn();
   const prisma = {
     job: {
       create: createJob,
       updateMany: updateJob,
       findFirst: findJob,
+      findMany: findJobs,
+      deleteMany: deleteJobs,
     },
+    // Runs the queued calls in order, like Prisma does inside one transaction.
+    $transaction: (calls: Promise<unknown>[]) => Promise.all(calls),
   } as unknown as PrismaService;
   const config = new ConfigService<EnvironmentVariables, true>({
     NODE_ENV: 'development',
@@ -142,6 +152,82 @@ describe('JobsService', () => {
     expect(response.id).toBe(job.id);
   });
 
+  it('saves a half-filled draft with empty fields stored as empty', async () => {
+    const details: SaveJobDetailsDto = { title: 'Frontend Developer' };
+    createJob.mockResolvedValue(savedJob(details));
+
+    const errors = await validate(plainToInstance(SaveJobDetailsDto, details));
+    await service.createDraft(details);
+
+    expect(errors).toHaveLength(0);
+    expect(createJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          title: 'Frontend Developer',
+          category: null,
+          location: '',
+          workMode: null,
+          applicationDeadline: null,
+          status: 'DRAFT',
+        }),
+      }),
+    );
+  });
+
+  it('lists only this organization drafts, newest first', async () => {
+    const updatedAt = new Date('2026-12-16T10:00:00.000Z');
+    findJobs.mockResolvedValue([{ id: 'draft-1', title: 'Designer', updatedAt }]);
+
+    const drafts = await service.listDrafts();
+
+    expect(findJobs).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { organizationId: DEVELOPMENT_ORGANIZATION_ID, status: 'DRAFT' },
+        orderBy: { updatedAt: 'desc' },
+      }),
+    );
+    expect(drafts).toEqual([
+      { id: 'draft-1', title: 'Designer', updatedAt: '2026-12-16T10:00:00.000Z' },
+    ]);
+  });
+
+  it('replaces the old draft when a new draft is created', async () => {
+    const details = validDetails();
+    createJob.mockResolvedValue(savedJob(details));
+
+    await service.createDraft(details);
+
+    expect(deleteJobs).toHaveBeenCalledWith({
+      where: { organizationId: DEVELOPMENT_ORGANIZATION_ID, status: 'DRAFT' },
+    });
+    expect(createJob).toHaveBeenCalled();
+  });
+
+  it('trims list items and drops empty rows', async () => {
+    const details = validDetails();
+    details.responsibilities = ['  Build the UI  ', '', '   '];
+    details.benefits = ['Medical insurance'];
+    createJob.mockResolvedValue(savedJob(details));
+
+    await service.createDraft(details);
+
+    expect(createJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          responsibilities: ['Build the UI'],
+          benefits: ['Medical insurance'],
+        }),
+      }),
+    );
+  });
+
+  it('rejects an unknown required experience during DTO validation', async () => {
+    const details = Object.assign(validDetails(), { requiredExperience: '7 years' });
+    const errors = await validate(plainToInstance(SaveJobDetailsDto, details));
+
+    expect(errors.map((error) => error.property)).toContain('requiredExperience');
+  });
+
   it('updates and reloads the same organization-owned draft', async () => {
     const details = validDetails();
     const job = savedJob(details);
@@ -152,11 +238,11 @@ describe('JobsService', () => {
 
     expect(updateJob).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: job.id, organizationId: DEVELOPMENT_ORGANIZATION_ID },
+        where: { id: job.id, organizationId: DEVELOPMENT_ORGANIZATION_ID, status: 'DRAFT' },
       }),
     );
     expect(findJob).toHaveBeenCalledWith({
-      where: { id: job.id, organizationId: DEVELOPMENT_ORGANIZATION_ID },
+      where: { id: job.id, organizationId: DEVELOPMENT_ORGANIZATION_ID, status: 'DRAFT' },
     });
     expect(response.id).toBe(job.id);
   });

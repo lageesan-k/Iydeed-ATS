@@ -12,29 +12,46 @@ export type WorkMode = 'ON_SITE' | 'REMOTE' | 'HYBRID';
 
 export type EmploymentType = 'FULL_TIME' | 'PART_TIME' | 'CONTRACT' | 'INTERNSHIP';
 
+export type ExperienceLevel =
+  | 'No experience'
+  | 'Less than 1 year'
+  | '1+ years'
+  | '2+ years'
+  | '3+ years'
+  | '5+ years'
+  | '10+ years';
+
 export type JobStatus = 'DRAFT' | 'PUBLISHED' | 'CLOSED';
 
+// A draft may be half-filled: empty choices are null, empty text is ''.
 export type SaveJobDetailsRequest = {
   title: string;
-  category: JobCategory;
+  category: JobCategory | null;
   location: string;
-  workMode: WorkMode;
-  employmentType: EmploymentType;
+  workMode: WorkMode | null;
+  employmentType: EmploymentType | null;
   numberOfVacancies: number;
   salaryMinimum: number | null;
   salaryMaximum: number | null;
   showSalaryToJobSeekers: boolean;
-  summary: string;
-  responsibilities: string;
-  requiredQualifications: string;
-  requiredSkills: string;
-  requiredExperience: string;
-  applicationDeadline: string;
+  requiredExperience: ExperienceLevel | null;
+  description: string;
+  responsibilities: string[];
+  requirements: string[];
+  preferredQualifications: string[];
+  benefits: string[];
+  applicationDeadline: string | null;
 };
 
 export type OrganizationJobResponse = SaveJobDetailsRequest & {
   id: string;
   status: JobStatus;
   createdAt: string;
+  updatedAt: string;
+};
+
+export type JobDraftSummary = {
+  id: string;
+  title: string;
   updatedAt: string;
 };

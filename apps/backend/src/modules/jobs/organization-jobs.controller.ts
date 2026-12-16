@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
 import { SaveJobDetailsDto } from './dto/save-job-details.dto';
+import { JobDraftSummaryResponse } from './dto/job-draft-summary.response';
 import { OrganizationJobResponse } from './dto/organization-job.response';
 import { JobsService } from './jobs.service';
 
@@ -20,8 +21,13 @@ export class OrganizationJobsController {
     return this.jobsService.saveDetails(jobId, dto);
   }
 
-  @Get(':jobId')
-  getJob(@Param('jobId', ParseUUIDPipe) jobId: string): Promise<OrganizationJobResponse> {
-    return this.jobsService.getJob(jobId);
+  @Get('drafts')
+  listDrafts(): Promise<JobDraftSummaryResponse[]> {
+    return this.jobsService.listDrafts();
+  }
+
+  @Get('drafts/:jobId')
+  getSavedDraft(@Param('jobId', ParseUUIDPipe) jobId: string): Promise<OrganizationJobResponse> {
+    return this.jobsService.getSavedDraft(jobId);
   }
 }

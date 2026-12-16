@@ -4,20 +4,21 @@ export class OrganizationJobResponse {
   id!: string;
   status!: 'DRAFT' | 'PUBLISHED' | 'CLOSED';
   title!: string;
-  category!: string;
+  category!: string | null;
   location!: string;
-  workMode!: string;
-  employmentType!: string;
+  workMode!: string | null;
+  employmentType!: string | null;
   numberOfVacancies!: number;
   salaryMinimum!: number | null;
   salaryMaximum!: number | null;
   showSalaryToJobSeekers!: boolean;
-  summary!: string;
-  responsibilities!: string;
-  requiredQualifications!: string;
-  requiredSkills!: string;
-  requiredExperience!: string;
-  applicationDeadline!: string;
+  requiredExperience!: string | null;
+  description!: string;
+  responsibilities!: string[];
+  requirements!: string[];
+  preferredQualifications!: string[];
+  benefits!: string[];
+  applicationDeadline!: string | null;
   createdAt!: string;
   updatedAt!: string;
 
@@ -34,12 +35,13 @@ export class OrganizationJobResponse {
       salaryMinimum: job.salaryMinimum === null ? null : Number(job.salaryMinimum),
       salaryMaximum: job.salaryMaximum === null ? null : Number(job.salaryMaximum),
       showSalaryToJobSeekers: job.showSalaryToJobSeekers,
-      summary: job.summary,
-      responsibilities: job.responsibilities,
-      requiredQualifications: job.requiredQualifications,
-      requiredSkills: job.requiredSkills,
       requiredExperience: job.requiredExperience,
-      applicationDeadline: job.applicationDeadline.toISOString().slice(0, 10),
+      description: job.description,
+      responsibilities: job.responsibilities,
+      requirements: job.requirements,
+      preferredQualifications: job.preferredQualifications,
+      benefits: job.benefits,
+      applicationDeadline: job.applicationDeadline?.toISOString().slice(0, 10) ?? null,
       createdAt: job.createdAt.toISOString(),
       updatedAt: job.updatedAt.toISOString(),
     };

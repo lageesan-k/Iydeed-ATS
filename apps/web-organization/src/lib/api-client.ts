@@ -1,44 +1,50 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
-type RequestOptions = Omit<RequestInit, 'headers'> & {
-  headers?: HeadersInit;
+type ErrorBody = {
+  message?: string | string[];
+  fieldErrors?: Record<string, string>;
 };
 
-async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const headers = new Headers(options.headers);
-  headers.set('Accept', 'application/json');
-  if (options.body !== undefined) headers.set('Content-Type', 'application/json');
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly fieldErrors: Record<string, string> = {},
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers,
-    credentials: 'include',
-  });
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  let response: Response;
 
-  if (!response.ok) {
-    const responseText = await response.text();
-    let message = responseText || `Request failed with status ${response.status}.`;
-
-    if (responseText) {
-      try {
-        const body: unknown = JSON.parse(responseText);
-        if (
-          typeof body === 'object' &&
-          body !== null &&
-          'message' in body &&
-          typeof body.message === 'string'
-        ) {
-          message = body.message;
-        }
-      } catch {
-        message = responseText;
-      }
-    }
-
-    throw new Error(message);
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      credentials: 'include',
+      headers: {
+        Accept: 'application/json',
+        ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...options.headers,
+      },
+    });
+  } catch {
+    // The request never reached the server: backend down, no network, or blocked by CORS.
+    throw new ApiError('We could not reach the server. Please try again in a moment.', 0);
   }
 
-  return response.json() as Promise<T>;
+  const body: unknown = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const error = (body ?? {}) as ErrorBody;
+    const message = Array.isArray(error.message)
+      ? error.message.join(', ')
+      : error.message || 'Something went wrong. Please try again.';
+    throw new ApiError(message, response.status, error.fieldErrors);
+  }
+
+  return body as T;
 }
 
 export const apiClient = {

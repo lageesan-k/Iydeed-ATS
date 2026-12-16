@@ -609,7 +609,7 @@ body {
 .iy-stepper__step:not(:first-child)::before {
   position: absolute;
   inset-block-start: 15px;
-  inset-inline: calc(-50% + 24px) calc(50% + 24px);
+  inset-inline: -50% 50%;
   block-size: 2px;
   border-radius: var(--radius-pill);
   background: var(--color-border);
@@ -640,6 +640,8 @@ body {
 }
 
 .iy-stepper__number {
+    position: relative;
+  z-index: 1;
   display: inline-grid;
   inline-size: 32px;
   block-size: 32px;
@@ -687,6 +689,7 @@ body {
 }
 
 .iy-dialog {
+  margin: auto;
   inline-size: min(100% - var(--space-6), 560px);
   max-block-size: min(85vh, 720px);
   overflow: auto;

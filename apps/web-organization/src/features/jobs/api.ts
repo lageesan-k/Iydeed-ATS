@@ -1,5 +1,5 @@
 import { apiClient } from '@/lib/api-client';
-import type { OrganizationJobResponse, SaveJobDetailsRequest } from './types';
+import type { JobDraftSummary, OrganizationJobResponse, SaveJobDetailsRequest } from './types';
 
 const ORGANIZATION_JOBS_ENDPOINT = '/v1/organization/jobs';
 
@@ -14,8 +14,12 @@ export function saveOrganizationJobDetails(jobId: string, details: SaveJobDetail
   );
 }
 
-export function getOrganizationJob(jobId: string) {
+export function getSavedDraft(jobId: string) {
   return apiClient.get<OrganizationJobResponse>(
-    `${ORGANIZATION_JOBS_ENDPOINT}/${encodeURIComponent(jobId)}`,
+    `${ORGANIZATION_JOBS_ENDPOINT}/drafts/${encodeURIComponent(jobId)}`,
   );
+}
+
+export function listDraftJobs() {
+  return apiClient.get<JobDraftSummary[]>(`${ORGANIZATION_JOBS_ENDPOINT}/drafts`);
 }

@@ -17,27 +17,29 @@ enum EmploymentType {
   INTERNSHIP
 }
 
+// A DRAFT may be incomplete; Publish (later story) refuses a job with empty required fields.
 model Job {
-  id                     String         @id @default(uuid()) @db.Uuid
-  organizationId         String         @map("organization_id") @db.Uuid
-  title                  String
-  category               String
-  location               String
-  workMode               WorkMode       @map("work_mode")
-  employmentType         EmploymentType @map("employment_type")
-  numberOfVacancies      Int            @default(1) @map("number_of_vacancies")
-  salaryMinimum          Decimal?       @map("salary_minimum") @db.Decimal(12, 2)
-  salaryMaximum          Decimal?       @map("salary_maximum") @db.Decimal(12, 2)
-  showSalaryToJobSeekers Boolean        @default(false) @map("show_salary_to_job_seekers")
-  summary                String         @default("")
-  responsibilities       String         @default("")
-  requiredQualifications String         @default("") @map("required_qualifications")
-  requiredSkills         String         @default("") @map("required_skills")
-  requiredExperience     String         @default("") @map("required_experience")
-  applicationDeadline    DateTime       @map("application_deadline") @db.Date
-  status                 JobStatus      @default(DRAFT)
-  createdAt              DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt              DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                      String          @id @default(uuid()) @db.Uuid
+  organizationId          String          @map("organization_id") @db.Uuid
+  title                   String          @default("")
+  category                String?
+  location                String          @default("")
+  workMode                WorkMode?       @map("work_mode")
+  employmentType          EmploymentType? @map("employment_type")
+  numberOfVacancies       Int             @default(1) @map("number_of_vacancies")
+  salaryMinimum           Decimal?        @map("salary_minimum") @db.Decimal(12, 2)
+  salaryMaximum           Decimal?        @map("salary_maximum") @db.Decimal(12, 2)
+  showSalaryToJobSeekers  Boolean         @default(false) @map("show_salary_to_job_seekers")
+  requiredExperience      String?         @map("required_experience")
+  description             String          @default("")
+  responsibilities        String[]        @default([])
+  requirements            String[]        @default([])
+  preferredQualifications String[]        @default([]) @map("preferred_qualifications")
+  benefits                String[]        @default([])
+  applicationDeadline     DateTime?       @map("application_deadline") @db.Date
+  status                  JobStatus       @default(DRAFT)
+  createdAt               DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 

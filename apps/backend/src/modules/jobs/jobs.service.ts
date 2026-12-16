@@ -7,6 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../database/prisma.service';
 import { EnvironmentVariables, NodeEnv } from '../../config/env.validation';
+import { JobDraftSummaryResponse } from './dto/job-draft-summary.response';
 import { OrganizationJobResponse } from './dto/organization-job.response';
 import { SaveJobDetailsDto } from './dto/save-job-details.dto';
 import { DEVELOPMENT_ORGANIZATION_ID } from './jobs.constants';
@@ -22,27 +23,15 @@ export class JobsService {
     const organizationId = this.getDevelopmentOrganizationId();
     this.validateBusinessRules(dto);
 
-    const job = await this.prisma.job.create({
-      data: {
-        organizationId,
-        title: dto.title.trim(),
-        category: dto.category,
-        location: dto.location.trim(),
-        workMode: dto.workMode,
-        employmentType: dto.employmentType,
-        numberOfVacancies: dto.numberOfVacancies,
-        salaryMinimum: dto.salaryMinimum ?? null,
-        salaryMaximum: dto.salaryMaximum ?? null,
-        showSalaryToJobSeekers: dto.showSalaryToJobSeekers,
-        summary: dto.summary ?? '',
-        responsibilities: dto.responsibilities ?? '',
-        requiredQualifications: dto.requiredQualifications ?? '',
-        requiredSkills: dto.requiredSkills ?? '',
-        requiredExperience: dto.requiredExperience ?? '',
-        applicationDeadline: this.toDatabaseDate(dto.applicationDeadline),
-        status: 'DRAFT',
-      },
-    });
+    // Only one draft at a time: a new draft replaces the old one, in one transaction
+    // so a failed save never leaves the organization with no draft at all.
+    // shortcut: one draft per organization; make it one per member (createdById) once US-031 adds sign-in.
+    const [, job] = await this.prisma.$transaction([
+      this.prisma.job.deleteMany({ where: { organizationId, status: 'DRAFT' } }),
+      this.prisma.job.create({
+        data: { organizationId, ...this.toJobData(dto), status: 'DRAFT' },
+      }),
+    ]);
 
     // TODO US-074: record the job-created activity.
     return OrganizationJobResponse.fromJob(job);
@@ -52,38 +41,36 @@ export class JobsService {
     const organizationId = this.getDevelopmentOrganizationId();
     this.validateBusinessRules(dto);
 
+    // Only a draft is edited here; a published job is changed through its own story later.
     const result = await this.prisma.job.updateMany({
-      where: { id: jobId, organizationId },
-      data: {
-        title: dto.title.trim(),
-        category: dto.category,
-        location: dto.location.trim(),
-        workMode: dto.workMode,
-        employmentType: dto.employmentType,
-        numberOfVacancies: dto.numberOfVacancies,
-        salaryMinimum: dto.salaryMinimum ?? null,
-        salaryMaximum: dto.salaryMaximum ?? null,
-        showSalaryToJobSeekers: dto.showSalaryToJobSeekers,
-        summary: dto.summary ?? '',
-        responsibilities: dto.responsibilities ?? '',
-        requiredQualifications: dto.requiredQualifications ?? '',
-        requiredSkills: dto.requiredSkills ?? '',
-        requiredExperience: dto.requiredExperience ?? '',
-        applicationDeadline: this.toDatabaseDate(dto.applicationDeadline),
-      },
+      where: { id: jobId, organizationId, status: 'DRAFT' },
+      data: this.toJobData(dto),
     });
 
     if (result.count === 0) throw new NotFoundException('Job not found');
-    return this.getJob(jobId);
+    return this.getSavedDraft(jobId);
   }
 
-  async getJob(jobId: string): Promise<OrganizationJobResponse> {
+  // Opens a saved draft in the Set Up Job wizard. A job details page (later) gets its own function.
+  async getSavedDraft(jobId: string): Promise<OrganizationJobResponse> {
     const organizationId = this.getDevelopmentOrganizationId();
     const job = await this.prisma.job.findFirst({
-      where: { id: jobId, organizationId },
+      where: { id: jobId, organizationId, status: 'DRAFT' },
     });
     if (!job) throw new NotFoundException('Job not found');
     return OrganizationJobResponse.fromJob(job);
+  }
+
+  // Newest first, so the dialog can offer the draft the member worked on last.
+  async listDrafts(): Promise<JobDraftSummaryResponse[]> {
+    const organizationId = this.getDevelopmentOrganizationId();
+    const drafts = await this.prisma.job.findMany({
+      where: { organizationId, status: 'DRAFT' },
+      orderBy: { updatedAt: 'desc' },
+      select: { id: true, title: true, updatedAt: true },
+      take: 20,
+    });
+    return drafts.map((draft) => JobDraftSummaryResponse.fromJob(draft));
   }
 
   private getDevelopmentOrganizationId(): string {
@@ -107,6 +94,9 @@ export class JobsService {
         fieldErrors: { salaryMaximum: 'Maximum salary cannot be below minimum salary' },
       });
     }
+
+    // The deadline is optional in a draft; when it is given it must be a real, future date.
+    if (!dto.applicationDeadline) return;
 
     const deadlineDate = new Date(`${dto.applicationDeadline}T00:00:00.000Z`);
     if (
@@ -141,7 +131,31 @@ export class JobsService {
     }
   }
 
-  private toDatabaseDate(date: string): Date {
-    return new Date(`${date}T00:00:00.000Z`);
+  private toJobData(dto: SaveJobDetailsDto) {
+    return {
+      title: dto.title?.trim() ?? '',
+      category: dto.category ?? null,
+      location: dto.location?.trim() ?? '',
+      workMode: dto.workMode ?? null,
+      employmentType: dto.employmentType ?? null,
+      numberOfVacancies: dto.numberOfVacancies ?? 1,
+      salaryMinimum: dto.salaryMinimum ?? null,
+      salaryMaximum: dto.salaryMaximum ?? null,
+      showSalaryToJobSeekers: dto.showSalaryToJobSeekers ?? false,
+      requiredExperience: dto.requiredExperience ?? null,
+      description: dto.description?.trim() ?? '',
+      responsibilities: cleanList(dto.responsibilities),
+      requirements: cleanList(dto.requirements),
+      preferredQualifications: cleanList(dto.preferredQualifications),
+      benefits: cleanList(dto.benefits),
+      applicationDeadline: dto.applicationDeadline
+        ? new Date(`${dto.applicationDeadline}T00:00:00.000Z`)
+        : null,
+    };
   }
+}
+
+// Empty rows the user added but never filled are dropped.
+function cleanList(items: string[] = []): string[] {
+  return items.map((item) => item.trim()).filter(Boolean);
 }
