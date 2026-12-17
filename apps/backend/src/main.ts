@@ -1,4 +1,4 @@
-import { RequestMethod, ValidationPipe } from '@nestjs/common';
+import { BadRequestException, RequestMethod, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import helmet from 'helmet';
@@ -33,6 +33,22 @@ async function bootstrap() {
       whitelist: true, // remove fields that are not in the DTO
       forbidNonWhitelisted: true, // reject requests that send unknown fields
       transform: true, // turn the body into the DTO class, with the right types
+      exceptionFactory: (errors) => {
+        const fieldErrors: Record<string, string> = {};
+        const collectErrors = (validationErrors: typeof errors, parent = '') => {
+          for (const error of validationErrors) {
+            const field = parent ? `${parent}.${error.property}` : error.property;
+            const messages = Object.values(error.constraints ?? {});
+            if (messages.length > 0) fieldErrors[field] = messages[0];
+            collectErrors(error.children ?? [], field);
+          }
+        };
+        collectErrors(errors);
+        return new BadRequestException({
+          message: Object.values(fieldErrors),
+          fieldErrors,
+        });
+      },
     }),
   );
 

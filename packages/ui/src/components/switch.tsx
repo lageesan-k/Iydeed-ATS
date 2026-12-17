@@ -22,6 +22,7 @@ export function Switch({ id, label, helperText, error, className = '', ...props 
     [props['aria-describedby'], helperText ? helperId : undefined, fieldError ? errorId : undefined]
       .filter(Boolean)
       .join(' ') || undefined;
+
   return (
     <div className="iy-switch-field">
       <label className={`iy-switch${className ? ` ${className}` : ''}`} htmlFor={inputId}>

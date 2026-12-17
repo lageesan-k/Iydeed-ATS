@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
@@ -6,6 +6,10 @@ import type { Job } from '../../generated/prisma/client';
 import type { EnvironmentVariables } from '../../config/env.validation';
 import { PrismaService } from '../../database/prisma.service';
 import { SaveJobDetailsDto } from './dto/save-job-details.dto';
+import {
+  SaveApplicationSettingsDto,
+  SaveJobQuestionDto,
+} from './dto/save-application-settings.dto';
 import { DEVELOPMENT_ORGANIZATION_ID } from './jobs.constants';
 import { JobsService } from './jobs.service';
 
@@ -57,6 +61,8 @@ function savedJob(details: SaveJobDetailsDto): Job {
     applicationDeadline: details.applicationDeadline
       ? new Date(`${details.applicationDeadline}T00:00:00.000Z`)
       : null,
+    applicationMethod: 'IYDEED',
+    externalApplicationUrl: null,
     status: 'DRAFT',
     createdAt: now,
     updatedAt: now,
@@ -68,17 +74,23 @@ describe('JobsService', () => {
   const updateJob = jest.fn();
   const findJob = jest.fn();
   const findJobs = jest.fn();
-  const deleteJobs = jest.fn();
+  const deleteQuestions = jest.fn();
+  const createQuestions = jest.fn();
+  const transaction = {
+    job: { updateMany: updateJob, findFirst: findJob },
+    jobQuestion: { deleteMany: deleteQuestions, createMany: createQuestions },
+  };
   const prisma = {
     job: {
       create: createJob,
       updateMany: updateJob,
       findFirst: findJob,
       findMany: findJobs,
-      deleteMany: deleteJobs,
     },
     // Runs the queued calls in order, like Prisma does inside one transaction.
-    $transaction: (calls: Promise<unknown>[]) => Promise.all(calls),
+    $transaction: (
+      operation: Promise<unknown>[] | ((tx: typeof transaction) => Promise<unknown>),
+    ) => (typeof operation === 'function' ? operation(transaction) : Promise.all(operation)),
   } as unknown as PrismaService;
   const config = new ConfigService<EnvironmentVariables, true>({
     NODE_ENV: 'development',
@@ -88,6 +100,8 @@ describe('JobsService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    deleteQuestions.mockResolvedValue({ count: 0 });
+    createQuestions.mockResolvedValue({ count: 0 });
   });
 
   it('refuses a maximum salary below the minimum', async () => {
@@ -191,16 +205,18 @@ describe('JobsService', () => {
     ]);
   });
 
-  it('replaces the old draft when a new draft is created', async () => {
+  it('keeps existing drafts when a new draft is created', async () => {
     const details = validDetails();
-    createJob.mockResolvedValue(savedJob(details));
+    const firstJob = { ...savedJob(details), id: 'draft-1' };
+    const secondJob = { ...savedJob(details), id: 'draft-2', title: 'UX Designer' };
+    createJob.mockResolvedValueOnce(firstJob).mockResolvedValueOnce(secondJob);
 
-    await service.createDraft(details);
+    const firstDraft = await service.createDraft(details);
+    const secondDraft = await service.createDraft({ ...details, title: 'UX Designer' });
 
-    expect(deleteJobs).toHaveBeenCalledWith({
-      where: { organizationId: DEVELOPMENT_ORGANIZATION_ID, status: 'DRAFT' },
-    });
-    expect(createJob).toHaveBeenCalled();
+    expect(firstDraft.id).toBe('draft-1');
+    expect(secondDraft.id).toBe('draft-2');
+    expect(createJob).toHaveBeenCalledTimes(2);
   });
 
   it('trims list items and drops empty rows', async () => {
@@ -243,7 +259,108 @@ describe('JobsService', () => {
     );
     expect(findJob).toHaveBeenCalledWith({
       where: { id: job.id, organizationId: DEVELOPMENT_ORGANIZATION_ID, status: 'DRAFT' },
+      include: { questions: { orderBy: { position: 'asc' } } },
     });
     expect(response.id).toBe(job.id);
+  });
+
+  it('saves application settings and replaces questions in their submitted order', async () => {
+    const job = {
+      ...savedJob(validDetails()),
+      applicationMethod: 'EXTERNAL' as const,
+      externalApplicationUrl: 'https://careers.example.com/apply',
+      questions: [],
+    };
+    updateJob.mockResolvedValue({ count: 1 });
+    findJob.mockResolvedValue(job);
+
+    const response = await service.saveApplicationSettings(job.id, {
+      applicationMethod: 'EXTERNAL',
+      externalApplicationUrl: 'https://careers.example.com/apply',
+      questions: [
+        { text: 'Can you work remotely?', type: 'YES_NO', required: true, options: ['ignored'] },
+        {
+          text: 'Which tools have you used?',
+          type: 'MULTIPLE_CHOICE',
+          required: false,
+          options: ['Figma', 'Sketch'],
+        },
+      ],
+    });
+
+    expect(updateJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: job.id, organizationId: DEVELOPMENT_ORGANIZATION_ID, status: 'DRAFT' },
+        data: {
+          applicationMethod: 'EXTERNAL',
+          externalApplicationUrl: 'https://careers.example.com/apply',
+        },
+      }),
+    );
+    expect(deleteQuestions).toHaveBeenCalledWith({ where: { jobId: job.id } });
+    expect(createQuestions).toHaveBeenCalledWith({
+      data: [
+        {
+          jobId: job.id,
+          position: 1,
+          text: 'Can you work remotely?',
+          type: 'YES_NO',
+          required: true,
+          options: [],
+        },
+        {
+          jobId: job.id,
+          position: 2,
+          text: 'Which tools have you used?',
+          type: 'MULTIPLE_CHOICE',
+          required: false,
+          options: ['Figma', 'Sketch'],
+        },
+      ],
+    });
+    expect(response.questions).toEqual([]);
+  });
+
+  it('does not replace questions when the job is not an organization-owned draft', async () => {
+    updateJob.mockResolvedValue({ count: 0 });
+
+    await expect(
+      service.saveApplicationSettings('missing-job', { questions: [] }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(deleteQuestions).not.toHaveBeenCalled();
+  });
+
+  it('validates external URLs and question limits in the application settings DTO', async () => {
+    const invalidUrl = await validate(
+      plainToInstance(SaveApplicationSettingsDto, {
+        externalApplicationUrl: 'http://careers.example.com',
+      }),
+    );
+    const tooManyQuestions = await validate(
+      plainToInstance(SaveApplicationSettingsDto, {
+        questions: Array.from({ length: 11 }, () => ({
+          text: '',
+          type: 'TEXT',
+          required: false,
+        })),
+      }),
+    );
+
+    expect(invalidUrl.map((error) => error.property)).toContain('externalApplicationUrl');
+    expect(tooManyQuestions.map((error) => error.property)).toContain('questions');
+  });
+
+  it('validates question text and option limits', async () => {
+    const invalidQuestion = await validate(
+      plainToInstance(SaveJobQuestionDto, {
+        text: 'x'.repeat(301),
+        type: 'MULTIPLE_CHOICE',
+        options: Array.from({ length: 11 }, () => 'x'.repeat(101)),
+      }),
+    );
+
+    expect(invalidQuestion.map((error) => error.property)).toEqual(
+      expect.arrayContaining(['text', 'options']),
+    );
   });
 });
