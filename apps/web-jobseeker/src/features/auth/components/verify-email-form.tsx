@@ -1,6 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button, useToast } from '@iydeed/ui';
 import { resendCode, verifyEmail } from '@/features/auth/api';
@@ -25,14 +32,20 @@ export function VerifyEmailForm({ email, onVerified, onChangeEmail }: VerifyEmai
 
   useEffect(() => {
     if (resendCountdown <= 0) return;
+
     const timer = window.setTimeout(() => {
       setResendCountdown((remaining) => Math.max(remaining - 1, 0));
     }, 1000);
+
     return () => window.clearTimeout(timer);
   }, [resendCountdown]);
 
   function updateDigits(value: string, startAt: number) {
-    const incoming = value.replace(/\D/g, '').slice(0, 6 - startAt).split('');
+    const incoming = value
+      .replace(/\D/g, '')
+      .slice(0, 6 - startAt)
+      .split('');
+
     if (!incoming.length) return;
 
     setDigits((current) => {
@@ -42,6 +55,7 @@ export function VerifyEmailForm({ email, onVerified, onChangeEmail }: VerifyEmai
       });
       return next;
     });
+
     setError('');
 
     const focusIndex = Math.min(startAt + incoming.length, 5);
@@ -50,11 +64,11 @@ export function VerifyEmailForm({ email, onVerified, onChangeEmail }: VerifyEmai
 
   function handlePaste(event: ClipboardEvent<HTMLInputElement>) {
     event.preventDefault();
+
     const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
     if (!pasted) return;
 
-    const next = [...pasted.padEnd(6, '').slice(0, 6)];
-    setDigits(next);
+    setDigits([...pasted.padEnd(6, '').slice(0, 6)]);
     setError('');
     inputs.current[Math.min(pasted.length, 5)]?.focus();
   }
@@ -79,6 +93,7 @@ export function VerifyEmailForm({ email, onVerified, onChangeEmail }: VerifyEmai
 
     setError('');
     setIsVerifying(true);
+
     try {
       await verifyEmail(email, code);
       showToast('Your email is verified', { tone: 'success' });
@@ -124,7 +139,8 @@ export function VerifyEmailForm({ email, onVerified, onChangeEmail }: VerifyEmai
   return (
     <form className="flex flex-col gap-5" noValidate onSubmit={handleSubmit}>
       <fieldset className="border-0 p-0">
-        <legend className="mb-3 text-small font-medium text-text-body">OTP Code</legend>
+        <legend className="sr-only">Verification code</legend>
+
         <div
           aria-label="6-digit verification code"
           className="flex justify-center gap-2 sm:gap-3"
@@ -149,6 +165,7 @@ export function VerifyEmailForm({ email, onVerified, onChangeEmail }: VerifyEmai
             />
           ))}
         </div>
+
         {error && (
           <p className="mt-2 text-left text-small text-danger" role="alert">
             {error}
@@ -166,6 +183,7 @@ export function VerifyEmailForm({ email, onVerified, onChangeEmail }: VerifyEmai
         >
           {isResending ? 'Sending...' : 'Resend Code'}
         </button>
+
         {resendCountdown > 0 && (
           <span className="font-medium text-primary-brand">
             in 00:{String(resendCountdown).padStart(2, '0')}

@@ -4,9 +4,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, MailCheck } from 'lucide-react';
 import { Stepper } from '@iydeed/ui';
 import { VerifyEmailForm } from '../components/verify-email-form';
+import { ArrowLeft, CircleCheck, MailCheck } from 'lucide-react';
 
 const STEPS = [{ label: 'Create Account' }, { label: 'Verify Email' }, { label: 'Setup Profile' }];
 
@@ -75,6 +75,9 @@ export function VerifyEmailView() {
         <div className="flex flex-col justify-center px-6 py-7 sm:px-12">
           {isVerified ? (
             <div className="flex flex-col gap-4 text-center">
+              <span className="mx-auto flex size-20 items-center justify-center rounded-card bg-green-50 text-green-600">
+                <CircleCheck aria-hidden="true" size={48} strokeWidth={2.25} />
+              </span>
               <h2 className="text-section-heading font-semibold">Your email is verified</h2>
               <p className="text-text-secondary">You can now sign in to your account.</p>
               <Link
