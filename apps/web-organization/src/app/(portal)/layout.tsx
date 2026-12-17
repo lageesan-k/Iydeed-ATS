@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { ReactNode } from 'react';
 import TopBar from '@/components/top-bar';
 import Sidebar from '@/components/sidebar';
@@ -14,9 +15,11 @@ export default function PortalLayout({ children }: PortalLayoutProps) {
   return (
     <div className="relative h-screen overflow-hidden bg-bg-page">
       <TopBar role={role} />
-      <Sidebar role={role} />
-      <main className="ml-60 h-screen overflow-y-auto pt-16">
-        <div className="p-6">{children}</div>
+      <Suspense fallback={null}>
+        <Sidebar role={role} />
+      </Suspense>
+      <main className="ml-0 h-screen overflow-y-auto pt-28 md:ml-60 md:pt-16">
+        <div className="p-3 sm:p-4 md:p-6">{children}</div>
       </main>
     </div>
   );
