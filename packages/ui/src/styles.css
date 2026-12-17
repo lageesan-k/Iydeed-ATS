@@ -404,6 +404,7 @@ body {
 }
 
 .iy-switch {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -413,9 +414,12 @@ body {
 
 .iy-switch__input {
   position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
   inline-size: 1px;
   block-size: 1px;
   opacity: 0;
+  transform: translateY(-50%);
 }
 
 .iy-switch__track {

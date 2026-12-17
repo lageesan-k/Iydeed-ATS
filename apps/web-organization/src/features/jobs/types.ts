@@ -22,6 +22,25 @@ export type ExperienceLevel =
   | '10+ years';
 
 export type JobStatus = 'DRAFT' | 'PUBLISHED' | 'CLOSED';
+export type ApplicationMethod = 'IYDEED' | 'EXTERNAL';
+export type QuestionType = 'YES_NO' | 'MULTIPLE_CHOICE' | 'TEXT';
+
+export type JobQuestion = {
+  id: string;
+  position: number;
+  text: string;
+  type: QuestionType;
+  required: boolean;
+  options: string[];
+};
+
+export type SaveApplicationQuestion = Omit<JobQuestion, 'id' | 'position'>;
+
+export type SaveApplicationSettingsRequest = {
+  applicationMethod: ApplicationMethod;
+  externalApplicationUrl: string | null;
+  questions: SaveApplicationQuestion[];
+};
 
 // A draft may be half-filled: empty choices are null, empty text is ''.
 export type SaveJobDetailsRequest = {
@@ -46,6 +65,9 @@ export type SaveJobDetailsRequest = {
 export type OrganizationJobResponse = SaveJobDetailsRequest & {
   id: string;
   status: JobStatus;
+  applicationMethod: ApplicationMethod;
+  externalApplicationUrl: string | null;
+  questions: JobQuestion[];
   createdAt: string;
   updatedAt: string;
 };

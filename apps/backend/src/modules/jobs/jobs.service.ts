@@ -9,6 +9,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { EnvironmentVariables, NodeEnv } from '../../config/env.validation';
 import { JobDraftSummaryResponse } from './dto/job-draft-summary.response';
 import { OrganizationJobResponse } from './dto/organization-job.response';
+import { SaveApplicationSettingsDto } from './dto/save-application-settings.dto';
 import { SaveJobDetailsDto } from './dto/save-job-details.dto';
 import { DEVELOPMENT_ORGANIZATION_ID } from './jobs.constants';
 
@@ -23,15 +24,9 @@ export class JobsService {
     const organizationId = this.getDevelopmentOrganizationId();
     this.validateBusinessRules(dto);
 
-    // Only one draft at a time: a new draft replaces the old one, in one transaction
-    // so a failed save never leaves the organization with no draft at all.
-    // shortcut: one draft per organization; make it one per member (createdById) once US-031 adds sign-in.
-    const [, job] = await this.prisma.$transaction([
-      this.prisma.job.deleteMany({ where: { organizationId, status: 'DRAFT' } }),
-      this.prisma.job.create({
-        data: { organizationId, ...this.toJobData(dto), status: 'DRAFT' },
-      }),
-    ]);
+    const job = await this.prisma.job.create({
+      data: { organizationId, ...this.toJobData(dto), status: 'DRAFT' },
+    });
 
     // TODO US-074: record the job-created activity.
     return OrganizationJobResponse.fromJob(job);
@@ -56,8 +51,56 @@ export class JobsService {
     const organizationId = this.getDevelopmentOrganizationId();
     const job = await this.prisma.job.findFirst({
       where: { id: jobId, organizationId, status: 'DRAFT' },
+      include: { questions: { orderBy: { position: 'asc' } } },
     });
     if (!job) throw new NotFoundException('Job not found');
+    return OrganizationJobResponse.fromJob(job);
+  }
+
+  async saveApplicationSettings(
+    jobId: string,
+    dto: SaveApplicationSettingsDto,
+  ): Promise<OrganizationJobResponse> {
+    const organizationId = this.getDevelopmentOrganizationId();
+    const job = await this.prisma.$transaction(async (transaction) => {
+      const result = await transaction.job.updateMany({
+        where: { id: jobId, organizationId, status: 'DRAFT' },
+        data: {
+          ...(dto.applicationMethod !== undefined
+            ? { applicationMethod: dto.applicationMethod }
+            : {}),
+          ...(dto.externalApplicationUrl !== undefined
+            ? { externalApplicationUrl: dto.externalApplicationUrl?.trim() || null }
+            : {}),
+        },
+      });
+
+      if (result.count === 0) throw new NotFoundException('Job not found');
+
+      if (dto.questions !== undefined) {
+        await transaction.jobQuestion.deleteMany({ where: { jobId } });
+        if (dto.questions.length > 0) {
+          await transaction.jobQuestion.createMany({
+            data: dto.questions.map((question, index) => ({
+              jobId,
+              position: index + 1,
+              text: question.text?.trim() ?? '',
+              type: question.type ?? 'TEXT',
+              required: question.required ?? false,
+              options: question.type === 'MULTIPLE_CHOICE' ? (question.options ?? []) : [],
+            })),
+          });
+        }
+      }
+
+      const savedJob = await transaction.job.findFirst({
+        where: { id: jobId, organizationId, status: 'DRAFT' },
+        include: { questions: { orderBy: { position: 'asc' } } },
+      });
+      if (!savedJob) throw new NotFoundException('Job not found');
+      return savedJob;
+    });
+
     return OrganizationJobResponse.fromJob(job);
   }
 

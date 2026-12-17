@@ -112,11 +112,14 @@ export function createEmptyJobDetails(): JobDetailsFormValues {
 
 export function toJobDetailsFormValues(details: SaveJobDetailsRequest): JobDetailsFormValues {
   return {
-    ...details,
+    title: details.title,
     category: details.category ?? '',
+    location: details.location,
     workMode: details.workMode ?? '',
     employmentType: details.employmentType ?? '',
+    showSalaryToJobSeekers: details.showSalaryToJobSeekers,
     requiredExperience: details.requiredExperience ?? '',
+    description: details.description,
     numberOfVacancies: String(details.numberOfVacancies),
     salaryMinimum: details.salaryMinimum === null ? '' : String(details.salaryMinimum),
     salaryMaximum: details.salaryMaximum === null ? '' : String(details.salaryMaximum),

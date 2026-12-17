@@ -22,9 +22,16 @@ export const EXPERIENCE_LEVELS = [
   '10+ years',
 ] as const;
 
+export const APPLICATION_METHODS = ['IYDEED', 'EXTERNAL'] as const;
+export const QUESTION_TYPES = ['YES_NO', 'MULTIPLE_CHOICE', 'TEXT'] as const;
+export const MAX_QUESTIONS = 10;
+export const MAX_OPTIONS = 10;
+
 export type JobCategory = (typeof JOB_CATEGORIES)[number];
 export type WorkMode = (typeof WORK_MODES)[number];
 export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
 export type ExperienceLevel = (typeof EXPERIENCE_LEVELS)[number];
+export type ApplicationMethod = (typeof APPLICATION_METHODS)[number];
+export type QuestionType = (typeof QUESTION_TYPES)[number];
 
 export const DEVELOPMENT_ORGANIZATION_ID = '00000000-0000-4000-8000-000000000001';

@@ -1,4 +1,5 @@
-import type { Job } from '../../../generated/prisma/client';
+import type { Job, JobQuestion } from '../../../generated/prisma/client';
+import { JobQuestionResponse } from './job-question.response';
 
 export class OrganizationJobResponse {
   id!: string;
@@ -19,10 +20,13 @@ export class OrganizationJobResponse {
   preferredQualifications!: string[];
   benefits!: string[];
   applicationDeadline!: string | null;
+  applicationMethod!: Job['applicationMethod'];
+  externalApplicationUrl!: string | null;
+  questions!: JobQuestionResponse[];
   createdAt!: string;
   updatedAt!: string;
 
-  static fromJob(job: Job): OrganizationJobResponse {
+  static fromJob(job: Job & { questions?: JobQuestion[] }): OrganizationJobResponse {
     return {
       id: job.id,
       status: job.status,
@@ -42,6 +46,11 @@ export class OrganizationJobResponse {
       preferredQualifications: job.preferredQualifications,
       benefits: job.benefits,
       applicationDeadline: job.applicationDeadline?.toISOString().slice(0, 10) ?? null,
+      applicationMethod: job.applicationMethod,
+      externalApplicationUrl: job.externalApplicationUrl,
+      questions: (job.questions ?? []).map((question) =>
+        JobQuestionResponse.fromQuestion(question),
+      ),
       createdAt: job.createdAt.toISOString(),
       updatedAt: job.updatedAt.toISOString(),
     };
