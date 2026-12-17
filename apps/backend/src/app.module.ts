@@ -8,7 +8,7 @@ import { validateEnv } from './config/env.validation';
 import { PrismaModule } from './database/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { JobsModule } from './modules/jobs/jobs.module';
-
+import { RedisModule } from './database/redis.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, cache: true, validate: validateEnv }),
@@ -16,6 +16,7 @@ import { JobsModule } from './modules/jobs/jobs.module';
     PrismaModule,
     AuthModule,
     JobsModule,
+    RedisModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

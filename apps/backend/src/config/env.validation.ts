@@ -44,7 +44,6 @@ export class EnvironmentVariables {
   @Matches(/^postgres(ql)?:\/\//, { message: 'DATABASE_URL must start with postgresql://' })
   DATABASE_URL!: string;
 
-  
   @Matches(/^rediss?:\/\//, { message: 'REDIS_URL must start with redis://' })
   REDIS_URL!: string;
 
@@ -61,9 +60,6 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   CORS_ORIGINS!: string;
-
-  @Matches(/^rediss?:\/\//, { message: 'REDIS_URL must start with redis://' })
-  REDIS_URL!: string;
 
   @IsString()
   @IsNotEmpty()
