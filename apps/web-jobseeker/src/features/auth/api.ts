@@ -17,3 +17,22 @@ export function signup(data: SignupRequest): Promise<SignupResponse> {
     body: JSON.stringify(data),
   });
 }
+
+export type VerifyEmailResponse = {
+  email: string;
+  status: 'VERIFIED';
+};
+
+export function verifyEmail(email: string, code: string): Promise<VerifyEmailResponse> {
+  return apiRequest<VerifyEmailResponse>('/v1/auth/verify-email', {
+    method: 'POST',
+    body: JSON.stringify({ email, code }),
+  });
+}
+
+export function resendCode(email: string): Promise<unknown> {
+  return apiRequest<unknown>('/v1/auth/resend-code', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
