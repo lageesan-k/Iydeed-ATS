@@ -6,6 +6,11 @@ import { DEVELOPMENT_ORGANIZATION_ID } from '../modules/jobs/jobs.constants';
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error('DATABASE_URL is required to seed development data.');
 
+// Fake data only on a developer laptop; same default as env.validation.ts.
+if ((process.env.NODE_ENV ?? 'development') !== 'development') {
+  throw new Error('The development seed only runs when NODE_ENV=development.');
+}
+
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: databaseUrl }),
 });
