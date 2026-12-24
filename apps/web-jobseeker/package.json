@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start --port 3001",
     "lint": "eslint",
+    "test": "node --import tsx --import ./test/dom-setup.mjs --test test/job-details-url.test.mjs test/job-details-api.test.ts test/job-details-view.test.tsx test/latest-jobs-section.test.tsx test/public-jobs-api.test.ts test/save-job-button.test.tsx test/saved-jobs-page.test.tsx test/search-filter.test.tsx test/search-results.test.tsx",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
@@ -18,13 +19,17 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@testing-library/react": "^16.3.0",
+    "@types/jsdom": "^21.1.7",
     "@tailwindcss/turbopack": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "eslint": "catalog:",
     "eslint-config-next": "catalog:",
+    "jsdom": "^26.1.0",
     "tailwindcss": "catalog:",
+    "tsx": "^4.20.6",
     "typescript": "catalog:"
   }
 }

@@ -1,0 +1,13 @@
+model SavedJob {
+  jobSeekerId String   @map("job_seeker_id") @db.Uuid
+  jobId       String   @map("job_id") @db.Uuid
+  savedAt     DateTime @default(now()) @map("saved_at") @db.Timestamptz(3)
+
+  jobSeeker AppUser @relation(fields: [jobSeekerId], references: [id], onDelete: Cascade)
+  job       Job     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@id([jobSeekerId, jobId])
+  @@index([jobSeekerId, savedAt])
+  @@index([jobId])
+  @@map("saved_jobs")
+}

@@ -130,3 +130,138 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+## Provisional public jobs API
+
+`GET /v1/jobs` is an anonymous read-only search endpoint. It uses the Job Seeker
+URL parameter names: `keyword`, repeated `location`, `category`,
+`employmentType`, `workMode`, `organization`, and `industry`, plus `sort` and
+`page`. Repeated values are ORed within their filter; different filters are
+ANDed. Location is one criterion, whether it came from the home-page search or
+the results-page Location filter.
+
+The endpoint currently supports `sort=deadlineSoonest` and returns 20 items per
+page (default page `1`). Page values are bounded to 10,000 and requests beyond
+the last result page are clamped to that page (or page `1` for no results), so
+an out-of-range query does not create a large offset. Deadlines are ordered
+ascending with null deadlines last, then ID ascending as a stable tie-breaker.
+Matching is case-insensitive
+substring matching for `keyword` against job title or organization display
+name, and for location, organization, and industry values. Category,
+employment type, and work mode use exact values. `keyword` is limited to 150
+characters; each repeated value is limited to 150 characters and 20 values.
+
+Results include only the job card fields available in the current schema:
+`id`, `title`, `category`, `location`, `employmentType`, `workMode`,
+`applicationDeadline`, and organization `displayName`/`industry`. The response
+shape is `{ items, total, page, pageSize, sort }`. Invalid query parameters
+return the backend's standard validation error.
+
+`GET /v1/jobs/:jobId` returns public job details for a UUID. It permits
+`PUBLISHED` and `CLOSED` jobs when their organization is `APPROVED` and
+`ACTIVE`; unlike listing, it does not exclude jobs based on their application
+deadline. Drafts and jobs under ineligible organizations return 404. The
+response includes job description/requirement fields, the organization website,
+and only its city, province, and country code (not the registration street or
+postal address). Salary values are included only when
+`showSalaryToJobSeekers=true`. `acceptingApplications` is true only for
+`PUBLISHED` jobs whose deadline is null or is today/future in `APP_TIMEZONE`.
+The deadline date remains open throughout that date; `CLOSED` jobs are never
+accepting applications, even when their deadline is in the future.
+
+The schema has no publication date, organization logo, required-skills field,
+or application-requirements fields. The details response reports those as
+unavailable (`publishedAt`, `logoUrl`, `requiredSkills`, and the individual
+application-requirement values are `null`); it does not fabricate values.
+Application/sign-in state, application links, saved-job state, and company-page
+links are not part of this public endpoint.
+
+Eligibility is currently `Job.status=PUBLISHED`, organization
+`registrationStatus=APPROVED` and `operationalStatus=ACTIVE`, and either no
+application deadline or a deadline on/after today's date in `APP_TIMEZONE`.
+
+The frontend defaults `sort` to `newest`; this API returns `501 Not
+Implemented` for `sort=newest` (including when omitted) until a real
+publication timestamp exists. The Find jobs frontend currently calls this API
+only when `sort=deadlineSoonest`; it explicitly leaves `newest` unavailable
+rather than substituting another order. Home/latest jobs and latest-jobs
+ordering remain pending a publication-date contract. Do not substitute
+`createdAt` or `updatedAt`. Organization logos and skill/keyword search also
+remain pending their data/API contracts.
+
+### Development database verification
+
+On 2026-12-24, `/health/db` returned `ok`. Read-only aggregate queries found
+zero jobs and zero organizations in the connected development database, so the
+eligible published/open count was also zero. `GET /v1/jobs?sort=deadlineSoonest`
+returned HTTP 200 with `total: 0`; a multi-filter request for page 2 also
+returned HTTP 200 with `total: 0` and `page: 2`.
+
+No fixtures or mock production data were inserted. Because there are no rows,
+the live database could not verify matching eligible records, exclusions,
+filter combinations against data, result counts above zero, deadline order,
+stable ties, or the 20/21 pagination boundary. Focused service tests verify the
+query conditions and ordering arguments; live data verification remains
+blocked until the development database contains approved organization/job
+records. The empty database also prevents live verification of eligible job
+details and salary visibility.
+
+The Job Details page consumes `GET /v1/jobs/:jobId`. Find-jobs search consumes
+`GET /v1/jobs` for the supported deadline sort; home/latest jobs are not yet
+integrated with a latest-jobs endpoint or publication ordering.
+Remaining US-009/US-010 dependencies are the publication timestamp and working
+`newest` default, organization logo data, skills/keywords search data, and
+populated-database verification. US-011 still depends on authentication,
+application-status/application-form, persistent saved-job, and company-page
+contracts. Do not invent routes or data to close these gaps.
+
+### Saved-jobs contract (US-013/US-014; authenticated HTTP integration pending)
+
+The Prisma schema now defines a `SavedJob` join model and relation arrays on
+`AppUser` and `Job`. The create-only migration exists but has not been applied:
+
+```prisma
+model SavedJob {
+  jobSeekerId String   @map("job_seeker_id") @db.Uuid
+  jobId       String   @map("job_id") @db.Uuid
+  savedAt     DateTime @default(now()) @map("saved_at") @db.Timestamptz(3)
+
+  jobSeeker AppUser @relation(fields: [jobSeekerId], references: [id], onDelete: Cascade)
+  job       Job     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@id([jobSeekerId, jobId])
+  @@index([jobSeekerId, savedAt])
+  @@index([jobId])
+  @@map("saved_jobs")
+}
+```
+
+The composite primary key prevents duplicate saves. The authenticated identity
+must resolve to a verified, active `JOB_SEEKER`; never accept a seeker ID from
+the request.
+
+Proposed authenticated endpoints:
+
+- `GET /v1/me/saved-jobs` returns safe public job-card fields and `savedAt`,
+  ordered by `savedAt` descending and `jobId` ascending. It includes public
+  closed and expired jobs, with `acceptingApplications` computed using the
+  same status and `APP_TIMEZONE` deadline rules as job details.
+- `PUT /v1/me/saved-jobs/:jobId` idempotently creates a save.
+- `DELETE /v1/me/saved-jobs/:jobId` removes a save and is safe to repeat,
+  including after a job closes or expires.
+
+New saves are allowed only for `PUBLISHED` jobs under `APPROVED` and `ACTIVE`
+organizations, with no deadline or a deadline on/after today's date in
+`APP_TIMEZONE`. Thus jobs due today remain saveable all day; closed, expired,
+draft, private, and suspended postings cannot be newly saved. Existing saves
+remain when jobs close or expire. Whether and how US-014 returns an existing
+save after the job or organization becomes private is pending team agreement;
+the current service omits jobs that are not public (`PUBLISHED` or `CLOSED`
+under an `APPROVED` and `ACTIVE` organization) and does not expose their data.
+
+`SavedJobsService` implements account-scoped retrieval, save, and unsave
+operations for a verified job seeker ID supplied by trusted server-side code.
+No HTTP controller or authentication integration is implemented. Do not accept
+a seeker ID from a request; endpoint integration depends on the real
+job-seeker session/current-user contract. Database persistence also depends on
+applying the reviewed migration with approval.
