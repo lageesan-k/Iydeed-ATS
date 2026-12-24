@@ -5,10 +5,7 @@ import { ToastProvider } from '@iydeed/ui';
 import { createElement as h } from 'react';
 import type { ReactNode } from 'react';
 import { SavedJobsView } from '../src/features/jobs/views/saved-jobs-view';
-import {
-  SavedJobsProvider,
-  type SavedJobsApi,
-} from '../src/features/jobs/saved-jobs-context';
+import { SavedJobsProvider, type SavedJobsApi } from '../src/features/jobs/saved-jobs-context';
 import type { SavedJobListItem } from '../src/features/jobs/types';
 
 const firstSavedJob: SavedJobListItem = {
@@ -67,7 +64,9 @@ describe('SavedJobsView', () => {
     renderSavedJobs();
 
     assert.ok(
-      screen.getByText('Saved jobs are unavailable until sign-in and saved-job access are connected.'),
+      screen.getByText(
+        'Saved jobs are unavailable until sign-in and saved-job access are connected.',
+      ),
     );
     assert.equal(screen.queryByText('No saved jobs yet'), null);
   });

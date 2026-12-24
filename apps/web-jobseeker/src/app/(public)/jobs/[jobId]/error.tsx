@@ -3,12 +3,7 @@
 import Link from 'next/link';
 import { Button } from '@iydeed/ui';
 
-export default function JobDetailsError({
-  retry,
-}: {
-  error: unknown;
-  retry: () => void;
-}) {
+export default function JobDetailsError({ retry }: { error: unknown; retry: () => void }) {
   return (
     <section className="mx-auto w-full max-w-screen-md px-8 py-16" role="alert">
       <div className="rounded-card border border-danger-border bg-danger-bg p-8">
@@ -20,10 +15,7 @@ export default function JobDetailsError({
           <Button type="button" onClick={retry}>
             Try again
           </Button>
-          <Link
-            href="/jobs"
-            className="iy-button iy-button--outline inline-flex"
-          >
+          <Link href="/jobs" className="iy-button iy-button--outline inline-flex">
             Back to Find jobs
           </Link>
         </div>

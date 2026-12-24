@@ -90,9 +90,7 @@ describe('SavedJobsService', () => {
     await expect(service.unsaveForJobSeeker('seeker-1', 'job-1')).rejects.toBeInstanceOf(
       ForbiddenException,
     );
-    await expect(service.listForJobSeeker('seeker-1')).rejects.toBeInstanceOf(
-      ForbiddenException,
-    );
+    await expect(service.listForJobSeeker('seeker-1')).rejects.toBeInstanceOf(ForbiddenException);
     expect(findJob).not.toHaveBeenCalled();
     expect(upsertSavedJob).not.toHaveBeenCalled();
     expect(findSavedJobs).not.toHaveBeenCalled();

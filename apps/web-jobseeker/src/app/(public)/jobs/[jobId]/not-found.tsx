@@ -9,10 +9,7 @@ export default function JobDetailsNotFound() {
         <p className="mt-3 text-body text-text-secondary">
           This job is unavailable or is not publicly visible.
         </p>
-        <Link
-          href="/jobs"
-          className="iy-button iy-button--primary mt-6 inline-flex"
-        >
+        <Link href="/jobs" className="iy-button iy-button--primary mt-6 inline-flex">
           Back to Find jobs
         </Link>
       </div>

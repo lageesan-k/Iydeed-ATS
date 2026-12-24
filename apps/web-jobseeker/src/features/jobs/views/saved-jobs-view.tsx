@@ -8,13 +8,7 @@ import { useSavedJobs } from '../saved-jobs-context';
 
 // TODO US-014: Connect this page to the authenticated saved-jobs API.
 export function SavedJobsView() {
-  const {
-    authState,
-    loadState,
-    savedJobs,
-    needsRefresh,
-    refreshSavedJobs,
-  } = useSavedJobs();
+  const { authState, loadState, savedJobs, needsRefresh, refreshSavedJobs } = useSavedJobs();
 
   useEffect(() => {
     if (authState === 'signedIn' && needsRefresh) void refreshSavedJobs();
@@ -57,10 +51,7 @@ export function SavedJobsView() {
     return (
       <section className="mx-auto w-full max-w-screen-2xl px-8 py-12">
         <h1 className="text-page-heading text-text-body">Saved jobs</h1>
-        <div
-          className="mt-6 rounded-card border border-border bg-bg-card p-6"
-          role="alert"
-        >
+        <div className="mt-6 rounded-card border border-border bg-bg-card p-6" role="alert">
           <p className="text-body text-text-secondary">
             Saved jobs could not be loaded. Your list has not been changed.
           </p>

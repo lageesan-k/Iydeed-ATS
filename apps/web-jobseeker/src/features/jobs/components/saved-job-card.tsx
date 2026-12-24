@@ -20,10 +20,8 @@ const workModeLabels: Record<string, string> = {
 
 export function SavedJobCard({ job }: { job: SavedJobListItem }) {
   const jobDetails = [
-    job.employmentType
-      ? employmentTypeLabels[job.employmentType] ?? job.employmentType
-      : null,
-    job.workMode ? workModeLabels[job.workMode] ?? job.workMode : null,
+    job.employmentType ? (employmentTypeLabels[job.employmentType] ?? job.employmentType) : null,
+    job.workMode ? (workModeLabels[job.workMode] ?? job.workMode) : null,
   ].filter((value): value is string => value !== null);
 
   return (
@@ -60,9 +58,7 @@ export function SavedJobCard({ job }: { job: SavedJobListItem }) {
                 </span>
               )}
             </div>
-            <p className="mt-4 text-caption text-text-helper">
-              Saved {formatDate(job.savedAt)}
-            </p>
+            <p className="mt-4 text-caption text-text-helper">Saved {formatDate(job.savedAt)}</p>
           </div>
         </Link>
 

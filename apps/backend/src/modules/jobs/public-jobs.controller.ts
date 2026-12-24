@@ -15,9 +15,7 @@ export class PublicJobsController {
   }
 
   @Get(':jobId')
-  getDetails(
-    @Param('jobId', ParseUUIDPipe) jobId: string,
-  ): Promise<PublicJobDetailsResponse> {
+  getDetails(@Param('jobId', ParseUUIDPipe) jobId: string): Promise<PublicJobDetailsResponse> {
     return this.publicJobsService.getDetails(jobId);
   }
 }

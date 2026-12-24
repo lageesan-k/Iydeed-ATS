@@ -150,7 +150,10 @@ export function JobDetailsView({ job }: { job: PublicJobDetails }) {
 
       <div className="mt-6 grid grid-cols-3 items-start gap-6">
         <div className="col-span-2 flex flex-col gap-6">
-          <section className="rounded-card border border-border bg-bg-card p-6" aria-labelledby="description-heading">
+          <section
+            className="rounded-card border border-border bg-bg-card p-6"
+            aria-labelledby="description-heading"
+          >
             <h2 id="description-heading" className="text-section-heading text-text-body">
               Description
             </h2>
@@ -248,17 +251,19 @@ export function JobDetailsView({ job }: { job: PublicJobDetails }) {
               <InfoRow label="Vacancies" value={String(job.numberOfVacancies)} />
               <InfoRow
                 label="Posted"
-                value={job.publishedAt ? formatDate(job.publishedAt) : 'Publication date unavailable'}
+                value={
+                  job.publishedAt ? formatDate(job.publishedAt) : 'Publication date unavailable'
+                }
               />
               <InfoRow
                 label="Application deadline"
                 value={
-                  job.applicationDeadline ? formatDate(job.applicationDeadline) : 'No deadline provided'
+                  job.applicationDeadline
+                    ? formatDate(job.applicationDeadline)
+                    : 'No deadline provided'
                 }
               />
-              {jobSalary && (
-                <InfoRow label="Salary (currency not specified)" value={jobSalary} />
-              )}
+              {jobSalary && <InfoRow label="Salary (currency not specified)" value={jobSalary} />}
             </dl>
           </section>
 
@@ -295,7 +300,6 @@ export function JobDetailsView({ job }: { job: PublicJobDetails }) {
               Company page is unavailable until company profiles are connected.
             </p>
           </section>
-
         </aside>
       </div>
     </section>

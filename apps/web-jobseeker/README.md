@@ -40,17 +40,17 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 The public job-results route is `/jobs`. Search and filter state is serialized in
 the query string so it can be shared and restored with browser Back and Forward.
 
-| Parameter | Meaning |
-| --- | --- |
-| `keyword` | Search text |
-| `location` | Location criterion. Repeated values are ORed; the home/search location and Location filter use this same parameter. |
-| `category` | Repeated job-category values, ORed within this filter |
-| `employmentType` | Repeated employment types, ORed within this filter |
-| `workMode` | Repeated work modes, ORed within this filter |
-| `organization` | Repeated organization values, ORed within this filter |
-| `industry` | Repeated organization-industry values, ORed within this filter |
-| `sort` | `newest` (default) or `deadlineSoonest` |
-| `page` | Positive, one-based page number; defaults to `1` |
+| Parameter        | Meaning                                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `keyword`        | Search text                                                                                                         |
+| `location`       | Location criterion. Repeated values are ORed; the home/search location and Location filter use this same parameter. |
+| `category`       | Repeated job-category values, ORed within this filter                                                               |
+| `employmentType` | Repeated employment types, ORed within this filter                                                                  |
+| `workMode`       | Repeated work modes, ORed within this filter                                                                        |
+| `organization`   | Repeated organization values, ORed within this filter                                                               |
+| `industry`       | Repeated organization-industry values, ORed within this filter                                                      |
+| `sort`           | `newest` (default) or `deadlineSoonest`                                                                             |
+| `page`           | Positive, one-based page number; defaults to `1`                                                                    |
 
 Different filter groups are ANDed together. A filter/search/sort change resets
 `page` to `1`. Pagination uses 20 results per page. Clear filters removes all six
