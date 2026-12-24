@@ -42,6 +42,7 @@ model Job {
   updatedAt               DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  savedJobs    SavedJob[]
 
   @@index([organizationId, status])
   @@map("jobs")

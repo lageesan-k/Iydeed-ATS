@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -19,15 +20,56 @@ const profileItems = [
   { label: 'Sign out', href: '/sign-out' },
 ];
 
-export function TopBar({ signedIn = false }: TopBarProps) {
+function NavigationMenus({ links }: { links: typeof signedOutLinks }) {
   const pathname = usePathname();
+
+  return (
+    <div className="flex items-center gap-6">
+      <MobileMenu links={links} pathname={pathname} />
+      <nav aria-label="Main navigation" className="hidden items-center gap-6 md:flex">
+        {links.map((link) => {
+          const active = isActivePath(pathname, link.href);
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={active ? 'page' : undefined}
+              className={`border-b-2 py-4 text-body text-text-body no-underline ${
+                active ? 'border-primary-brand font-bold' : 'border-transparent font-medium'
+              }`}
+            >
+              {link.label}
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
+function NavigationFallback({ links }: { links: typeof signedOutLinks }) {
+  return (
+    <nav aria-label="Main navigation" className="hidden items-center gap-6 md:flex">
+      {links.map((link) => (
+        <Link
+          key={link.href}
+          href={link.href}
+          className="border-b-2 border-transparent py-4 text-body text-text-body no-underline"
+        >
+          {link.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export function TopBar({ signedIn = false }: TopBarProps) {
   const links = signedIn ? signedInLinks : signedOutLinks;
 
   return (
     <header className="flex h-16 items-center border-b border-border bg-bg-page px-4 sm:px-8">
       <div className="mx-auto flex w-full max-w-screen-2xl items-center justify-between gap-6">
         <div className="flex items-center gap-6">
-          <MobileMenu links={links} pathname={pathname} />
           <Link href="/" aria-label="iydeed home" className="flex items-center rounded-control">
             <Image
               src="/iydeed-logo.svg"
@@ -38,23 +80,9 @@ export function TopBar({ signedIn = false }: TopBarProps) {
               priority
             />
           </Link>
-          <nav aria-label="Main navigation" className="hidden items-center gap-6 md:flex">
-            {links.map((link) => {
-              const active = isActivePath(pathname, link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={`border-b-2 py-4 text-body text-text-body no-underline ${
-                    active ? 'border-primary-brand font-bold' : 'border-transparent font-medium'
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
+          <Suspense fallback={<NavigationFallback links={links} />}>
+            <NavigationMenus links={links} />
+          </Suspense>
         </div>
 
         {signedIn ? (

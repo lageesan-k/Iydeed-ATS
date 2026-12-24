@@ -1,3 +1,7 @@
+export const PUBLIC_JOBS_PAGE_SIZE = 20;
+// Keep offset queries bounded; larger result sets will need cursor pagination.
+export const MAX_PUBLIC_JOBS_PAGE = 10_000;
+
 export const JOB_CATEGORIES = [
   'Design',
   'Software Engineering',
