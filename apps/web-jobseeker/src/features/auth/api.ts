@@ -1,3 +1,4 @@
+
 import { apiRequest } from '@/lib/api-client';
 
 export type SignupRequest = {
@@ -34,5 +35,61 @@ export function resendCode(email: string): Promise<unknown> {
   return apiRequest<unknown>('/v1/auth/resend-code', {
     method: 'POST',
     body: JSON.stringify({ email }),
+  });
+}
+
+export type SigninRequest = {
+  email: string;
+  password: string;
+  website: 'JOB_SEEKER';
+};
+
+export type SigninResponse = {
+  email: string;
+  accountType: string;
+  message: string;
+};
+
+export function signin(data: SigninRequest): Promise<SigninResponse> {
+  return apiRequest<SigninResponse>('/v1/auth/signin', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export type ForgotPasswordRequest = {
+  email: string;
+};
+
+export type ForgotPasswordResponse = {
+  message: string;
+};
+
+export function forgotPassword(
+  data: ForgotPasswordRequest,
+): Promise<ForgotPasswordResponse> {
+  return apiRequest<ForgotPasswordResponse>('/v1/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export type ResetPasswordRequest = {
+  email: string;
+  code: string;
+  newPassword: string;
+  newPasswordConfirmation: string;
+};
+
+export type ResetPasswordResponse = {
+  message: string;
+};
+
+export function resetPassword(
+  data: ResetPasswordRequest,
+): Promise<ResetPasswordResponse> {
+  return apiRequest<ResetPasswordResponse>('/v1/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify(data),
   });
 }
