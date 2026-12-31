@@ -1,9 +1,4 @@
-
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { createHash } from 'crypto';
 
 import { PrismaService } from '../../../database/prisma.service';
@@ -14,17 +9,13 @@ import { SignupResponse } from '../dto/signup.response';
 import { SigninDto } from '../dto/signin.dto';
 import { SigninResponse } from '../dto/signin.response';
 
-import {
-  canAccessWebsite,
-  WebsiteType,
-} from '../access/account-permissions';
+import { canAccessWebsite, WebsiteType } from '../access/account-permissions';
 
 import { PasswordService } from './password.service';
 import { VerificationService } from './verification.service';
 import { SessionService } from './session.service';
 
-const RESEND_RESPONSE =
-  'If this email is waiting for verification, a new code has been sent';
+const RESEND_RESPONSE = 'If this email is waiting for verification, a new code has been sent';
 
 @Injectable()
 export class AuthService {
@@ -38,9 +29,7 @@ export class AuthService {
 
   // Generate private Redis keys using the user's email.
   private getSignInKeys(email: string) {
-    const emailHash = createHash('sha256')
-      .update(email)
-      .digest('hex');
+    const emailHash = createHash('sha256').update(email).digest('hex');
 
     return {
       attemptsKey: `signin:attempts:${emailHash}`,
@@ -49,9 +38,7 @@ export class AuthService {
   }
 
   // Register a failed sign-in attempt.
-  private async registerFailedSignInAttempt(
-    email: string,
-  ): Promise<number> {
+  private async registerFailedSignInAttempt(email: string): Promise<number> {
     const { attemptsKey, lockedKey } = this.getSignInKeys(email);
 
     const result = await this.redis.eval(
@@ -85,9 +72,7 @@ export class AuthService {
   }
 
   // Reset failed attempts after successful sign-in.
-  private async resetFailedSignInAttempts(
-    email: string,
-  ): Promise<void> {
+  private async resetFailedSignInAttempts(email: string): Promise<void> {
     const { attemptsKey, lockedKey } = this.getSignInKeys(email);
     await this.redis.del(attemptsKey, lockedKey);
   }
@@ -99,9 +84,7 @@ export class AuthService {
     const isLocked = await this.isSignInLocked(email);
 
     if (isLocked) {
-      throw new BadRequestException(
-        'Too many failed attempts. Please try again after 15 minutes.',
-      );
+      throw new BadRequestException('Too many failed attempts. Please try again after 15 minutes.');
     }
 
     const user = await this.prisma.appUser.findUnique({
@@ -109,10 +92,7 @@ export class AuthService {
     });
 
     const isPasswordValid = user
-      ? await this.passwordService.verify(
-          dto.password,
-          user.passwordHash,
-        )
+      ? await this.passwordService.verify(dto.password, user.passwordHash)
       : false;
 
     if (!user || !isPasswordValid) {
@@ -132,17 +112,10 @@ export class AuthService {
     }
 
     if (user.status === 'DEACTIVATED') {
-      throw new BadRequestException(
-        'Your account has been deactivated',
-      );
+      throw new BadRequestException('Your account has been deactivated');
     }
 
-    if (
-      !canAccessWebsite(
-        dto.website as WebsiteType,
-        user.accountType,
-      )
-    ) {
+    if (!canAccessWebsite(dto.website as WebsiteType, user.accountType)) {
       throw new BadRequestException(
         'This account cannot sign in on this website. Please use the correct website.',
       );
@@ -230,10 +203,7 @@ export class AuthService {
   }
 
   // Email verification - US-028.
-  async verifyEmail(
-    email: string,
-    code: string,
-  ): Promise<{ email: string; status: 'VERIFIED' }> {
+  async verifyEmail(email: string, code: string): Promise<{ email: string; status: 'VERIFIED' }> {
     const normalizedEmail = email.trim().toLowerCase();
 
     const user = await this.prisma.appUser.findUnique({
@@ -241,9 +211,7 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new BadRequestException(
-        'The code is incorrect or has expired',
-      );
+      throw new BadRequestException('The code is incorrect or has expired');
     }
 
     if (user.status === 'VERIFIED') {
@@ -251,20 +219,13 @@ export class AuthService {
     }
 
     if (user.status !== 'NOT_VERIFIED') {
-      throw new BadRequestException(
-        'The code is incorrect or has expired',
-      );
+      throw new BadRequestException('The code is incorrect or has expired');
     }
 
-    const isValid = await this.verificationService.verifyCode(
-      normalizedEmail,
-      code,
-    );
+    const isValid = await this.verificationService.verifyCode(normalizedEmail, code);
 
     if (!isValid) {
-      throw new BadRequestException(
-        'The code is incorrect or has expired',
-      );
+      throw new BadRequestException('The code is incorrect or has expired');
     }
 
     await this.prisma.appUser.update({
@@ -305,9 +266,7 @@ export class AuthService {
     }
 
     if (currentPassword === newPassword) {
-      throw new BadRequestException(
-        'New password must be different from current password',
-      );
+      throw new BadRequestException('New password must be different from current password');
     }
 
     const user = await this.prisma.appUser.findUnique({
@@ -318,18 +277,16 @@ export class AuthService {
       throw new BadRequestException('Unable to change password');
     }
 
-    const isCurrentPasswordValid =
-      await this.passwordService.verify(
-        currentPassword,
-        user.passwordHash,
-      );
+    const isCurrentPasswordValid = await this.passwordService.verify(
+      currentPassword,
+      user.passwordHash,
+    );
 
     if (!isCurrentPasswordValid) {
       throw new BadRequestException('Current password is incorrect');
     }
 
-    const newPasswordHash =
-      await this.passwordService.hash(newPassword);
+    const newPasswordHash = await this.passwordService.hash(newPassword);
 
     await this.prisma.$transaction(async (transaction) => {
       await transaction.appUser.update({

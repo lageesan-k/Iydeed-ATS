@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
 import { PrismaService } from '../../../database/prisma.service';
@@ -15,9 +14,7 @@ export class SessionService {
   }> {
     const token = randomBytes(32).toString('hex');
 
-    const tokenHash = createHash('sha256')
-      .update(token)
-      .digest('hex');
+    const tokenHash = createHash('sha256').update(token).digest('hex');
 
     const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
 
@@ -33,9 +30,7 @@ export class SessionService {
   }
 
   async validateSession(token: string) {
-    const tokenHash = createHash('sha256')
-      .update(token)
-      .digest('hex');
+    const tokenHash = createHash('sha256').update(token).digest('hex');
 
     const session = await this.prisma.session.findUnique({
       where: { tokenHash },
@@ -73,9 +68,7 @@ export class SessionService {
   }
 
   async deleteSession(token: string): Promise<void> {
-    const tokenHash = createHash('sha256')
-      .update(token)
-      .digest('hex');
+    const tokenHash = createHash('sha256').update(token).digest('hex');
 
     await this.prisma.session.deleteMany({
       where: { tokenHash },
@@ -83,10 +76,10 @@ export class SessionService {
   }
 
   async deleteAllUserSessions(userId: string): Promise<void> {
-  await this.prisma.session.deleteMany({
-    where: {
-      userId,
-    },
-  });
-}
+    await this.prisma.session.deleteMany({
+      where: {
+        userId,
+      },
+    });
+  }
 }

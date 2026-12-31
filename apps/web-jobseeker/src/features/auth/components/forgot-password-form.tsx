@@ -1,35 +1,16 @@
-
 'use client';
 
-import {
-  useRef,
-  useState,
-  useEffect,
-  type FormEvent,
-  type ClipboardEvent,
-  type KeyboardEvent,
-} from 'react';
+import { useRef, useState, type FormEvent, type ClipboardEvent, type KeyboardEvent } from 'react';
+
 import { useRouter } from 'next/navigation';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  LockKeyhole,
-  Mail,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import { Button, Input, useToast } from '@iydeed/ui';
-import {
-  forgotPassword,
-  resetPassword,
-} from '@/features/auth/api';
+import { forgotPassword, resetPassword } from '@/features/auth/api';
 import { ApiError } from '@/lib/api-client';
 
 type Step = 'email' | 'otp' | 'password';
 
-type FieldErrors = Partial<
-  Record<'email' | 'newPassword' | 'confirmPassword', string>
->;
+type FieldErrors = Partial<Record<'email' | 'newPassword' | 'confirmPassword', string>>;
 
 export function ForgotPasswordForm() {
   const router = useRouter();
@@ -45,7 +26,6 @@ export function ForgotPasswordForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
   const code = digits.join('');
 
@@ -74,10 +54,9 @@ export function ForgotPasswordForm() {
       setEmail(trimmedEmail);
       setStep('otp');
 
-      showToast(
-        'If an account exists for this email, a reset code will be sent.',
-        { tone: 'success' },
-      );
+      showToast('If an account exists for this email, a reset code will be sent.', {
+        tone: 'success',
+      });
     } catch (error) {
       setServerError(
         error instanceof ApiError
@@ -116,26 +95,17 @@ export function ForgotPasswordForm() {
   function handlePaste(event: ClipboardEvent<HTMLInputElement>) {
     event.preventDefault();
 
-    const pasted = event.clipboardData
-      .getData('text')
-      .replace(/\D/g, '')
-      .slice(0, 6);
+    const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
 
     if (!pasted) return;
 
-    setDigits([
-      ...pasted.split(''),
-      ...Array(6 - pasted.length).fill(''),
-    ]);
+    setDigits([...pasted.split(''), ...Array(6 - pasted.length).fill('')]);
 
     setServerError('');
     inputs.current[Math.min(pasted.length, 5)]?.focus();
   }
 
-  function handleKeyDown(
-    event: KeyboardEvent<HTMLInputElement>,
-    index: number,
-  ) {
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>, index: number) {
     if (event.key === 'Backspace' && !digits[index] && index > 0) {
       inputs.current[index - 1]?.focus();
     } else if (event.key === 'ArrowLeft' && index > 0) {
@@ -164,12 +134,8 @@ export function ForgotPasswordForm() {
 
     if (!newPassword) {
       nextErrors.newPassword = 'Enter a new password';
-    } else if (
-      newPassword.length < 8 ||
-      newPassword.length > 128
-    ) {
-      nextErrors.newPassword =
-        'Password must contain 8 to 128 characters';
+    } else if (newPassword.length < 8 || newPassword.length > 128) {
+      nextErrors.newPassword = 'Password must contain 8 to 128 characters';
     }
 
     if (!confirmPassword) {
@@ -200,9 +166,7 @@ export function ForgotPasswordForm() {
       router.replace('/sign-in');
     } catch (error) {
       setServerError(
-        error instanceof ApiError
-          ? error.message
-          : 'Password reset failed. Please try again.',
+        error instanceof ApiError ? error.message : 'Password reset failed. Please try again.',
       );
     } finally {
       setIsSubmitting(false);
@@ -212,14 +176,10 @@ export function ForgotPasswordForm() {
   return (
     <div className="flex flex-col gap-5">
       {step === 'email' && (
-        <form
-          className="flex flex-col gap-4"
-          noValidate
-          onSubmit={handleRequestCode}
-        >
+        <form className="flex flex-col gap-4" noValidate onSubmit={handleRequestCode}>
           <p className="text-small text-text-secondary">
-            Enter your registered email address. We will send a
-            password-reset code if an account exists.
+            Enter your registered email address. We will send a password-reset code if an account
+            exists.
           </p>
 
           {serverError && (
@@ -253,11 +213,7 @@ export function ForgotPasswordForm() {
       )}
 
       {step === 'otp' && (
-        <form
-          className="flex flex-col gap-5"
-          noValidate
-          onSubmit={handleVerifyCode}
-        >
+        <form className="flex flex-col gap-5" noValidate onSubmit={handleVerifyCode}>
           <p className="text-small text-text-secondary">
             Enter the 6-digit password-reset code sent to {email}.
           </p>
@@ -278,9 +234,7 @@ export function ForgotPasswordForm() {
                   inputMode="numeric"
                   key={index}
                   maxLength={index === 0 ? 6 : 1}
-                  onChange={(event) =>
-                    updateDigits(event.target.value, index)
-                  }
+                  onChange={(event) => updateDigits(event.target.value, index)}
                   onKeyDown={(event) => handleKeyDown(event, index)}
                   onPaste={handlePaste}
                   ref={(element) => {
@@ -319,14 +273,8 @@ export function ForgotPasswordForm() {
       )}
 
       {step === 'password' && (
-        <form
-          className="flex flex-col gap-4"
-          noValidate
-          onSubmit={handleResetPassword}
-        >
-          <p className="text-small text-text-secondary">
-            Create a new password for your account.
-          </p>
+        <form className="flex flex-col gap-4" noValidate onSubmit={handleResetPassword}>
+          <p className="text-small text-text-secondary">Create a new password for your account.</p>
 
           {serverError && (
             <p className="iy-field__error" role="alert">
@@ -349,11 +297,7 @@ export function ForgotPasswordForm() {
                 onClick={() => setShowPassword((current) => !current)}
                 type="button"
               >
-                {showPassword ? (
-                  <EyeOff size={18} />
-                ) : (
-                  <Eye size={18} />
-                )}
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             }
             type={showPassword ? 'text' : 'password'}
@@ -370,22 +314,12 @@ export function ForgotPasswordForm() {
             placeholder="Confirm new password"
             trailing={
               <button
-                aria-label={
-                  showConfirmPassword
-                    ? 'Hide password'
-                    : 'Show password'
-                }
+                aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                 className="flex"
-                onClick={() =>
-                  setShowConfirmPassword((current) => !current)
-                }
+                onClick={() => setShowConfirmPassword((current) => !current)}
                 type="button"
               >
-                {showConfirmPassword ? (
-                  <EyeOff size={18} />
-                ) : (
-                  <Eye size={18} />
-                )}
+                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             }
             type={showConfirmPassword ? 'text' : 'password'}

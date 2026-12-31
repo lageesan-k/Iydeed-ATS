@@ -1,4 +1,3 @@
-
 import { apiRequest } from '@/lib/api-client';
 
 export type SignupRequest = {
@@ -65,9 +64,7 @@ export type ForgotPasswordResponse = {
   message: string;
 };
 
-export function forgotPassword(
-  data: ForgotPasswordRequest,
-): Promise<ForgotPasswordResponse> {
+export function forgotPassword(data: ForgotPasswordRequest): Promise<ForgotPasswordResponse> {
   return apiRequest<ForgotPasswordResponse>('/v1/auth/forgot-password', {
     method: 'POST',
     body: JSON.stringify(data),
@@ -85,9 +82,7 @@ export type ResetPasswordResponse = {
   message: string;
 };
 
-export function resetPassword(
-  data: ResetPasswordRequest,
-): Promise<ResetPasswordResponse> {
+export function resetPassword(data: ResetPasswordRequest): Promise<ResetPasswordResponse> {
   return apiRequest<ResetPasswordResponse>('/v1/auth/reset-password', {
     method: 'POST',
     body: JSON.stringify(data),

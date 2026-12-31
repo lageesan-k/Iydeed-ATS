@@ -1,4 +1,3 @@
-
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, KeyRound } from 'lucide-react';
@@ -30,12 +29,10 @@ export function ForgotPasswordView() {
             <KeyRound aria-hidden="true" size={40} />
           </span>
 
-          <h1 className="text-section-heading">
-            Reset Your Password
-          </h1>
+          <h1 className="text-section-heading">Reset Your Password</h1>
 
           <p className="max-w-60 text-text-secondary">
-            Don't worry. We'll help you recover access to your iydeed ATS account.
+            Don&apos;t worry. We&apos;ll help you recover access to your iydeed ATS account.
           </p>
         </aside>
 

@@ -1,4 +1,3 @@
-
 import {
   Body,
   Controller,
@@ -67,10 +66,7 @@ export class AuthController {
   // User sign in - US-029
   @Post('signin')
   @HttpCode(HttpStatus.OK)
-  async signin(
-    @Body() dto: SigninDto,
-    @Res({ passthrough: true }) response: Response,
-  ) {
+  async signin(@Body() dto: SigninDto, @Res({ passthrough: true }) response: Response) {
     const result = await this.authService.signin(dto);
 
     response.cookie(SESSION_COOKIE_NAME, result.token, {
@@ -148,10 +144,7 @@ export class AuthController {
   // Sign out - US-031
   @Post('signout')
   @HttpCode(HttpStatus.OK)
-  async signout(
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
-  ) {
+  async signout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
     const cookieHeader = request.headers.cookie;
 
     const cookie = cookieHeader
@@ -160,9 +153,7 @@ export class AuthController {
       .find((item) => item.startsWith(`${SESSION_COOKIE_NAME}=`));
 
     if (cookie) {
-      const token = decodeURIComponent(
-        cookie.slice(SESSION_COOKIE_NAME.length + 1),
-      );
+      const token = decodeURIComponent(cookie.slice(SESSION_COOKIE_NAME.length + 1));
 
       await this.sessionService.deleteSession(token);
     }

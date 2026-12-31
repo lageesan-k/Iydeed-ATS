@@ -70,10 +70,7 @@ export function SigninForm() {
       const destination = getSafeDestination();
       router.replace(destination);
     } catch (error) {
-      if (
-        error instanceof ApiError &&
-        error.message === 'Verify your email first'
-      ) {
+      if (error instanceof ApiError && error.message === 'Verify your email first') {
         sessionStorage.setItem('signupEmail', trimmedEmail);
         router.push('/verify-email');
         return;
@@ -92,10 +89,7 @@ export function SigninForm() {
   return (
     <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       {serverError && (
-        <div
-          className="rounded-control border border-border bg-bg-card p-3"
-          role="alert"
-        >
+        <div className="rounded-control border border-border bg-bg-card p-3" role="alert">
           <p className="iy-field__error">{serverError}</p>
         </div>
       )}
@@ -172,11 +166,8 @@ export function SigninForm() {
       <GoogleButton className="min-h-12!" />
 
       <p className="text-center text-small text-text-secondary">
-        Don't have an account?{' '}
-        <Link
-          className="font-semibold text-primary-text"
-          href="/create-account"
-        >
+        Don&apos;t have an account?{' '}
+        <Link className="font-semibold text-primary-text" href="/create-account">
           Create Account
         </Link>
       </p>
