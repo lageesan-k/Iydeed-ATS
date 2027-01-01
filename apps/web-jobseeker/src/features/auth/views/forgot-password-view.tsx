@@ -1,0 +1,45 @@
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowLeft, KeyRound } from 'lucide-react';
+import { ForgotPasswordForm } from '../components/forgot-password-form';
+
+export function ForgotPasswordView() {
+  return (
+    <main className="relative flex min-h-dvh flex-col items-center justify-center gap-5 bg-bg-page px-4 py-6 text-text-body sm:px-8">
+      <Link
+        className="inline-flex items-center gap-2 self-start rounded-control px-2 py-1 font-medium text-text-secondary transition-colors hover:text-primary-text sm:absolute sm:left-8 sm:top-5"
+        href="/sign-in"
+      >
+        <ArrowLeft aria-hidden="true" size={18} />
+        Back
+      </Link>
+
+      <Image
+        alt="iydeed"
+        className="-my-4"
+        height={65}
+        priority
+        src="/iydeed-logo.svg"
+        width={160}
+      />
+
+      <section className="grid w-full max-w-[1040px] overflow-hidden rounded-dialog border border-border bg-bg-card shadow-menu md:grid-cols-[5fr_7fr]">
+        <aside className="flex flex-col items-center justify-center gap-3 bg-primary-brand/25 px-8 py-10 text-center">
+          <span className="mb-3 flex size-20 items-center justify-center rounded-card bg-bg-card/70 text-primary-brand">
+            <KeyRound aria-hidden="true" size={40} />
+          </span>
+
+          <h1 className="text-section-heading">Reset Your Password</h1>
+
+          <p className="max-w-60 text-text-secondary">
+            Don&apos;t worry. We&apos;ll help you recover access to your iydeed ATS account.
+          </p>
+        </aside>
+
+        <div className="flex flex-col justify-center px-6 py-7 sm:px-12">
+          <ForgotPasswordForm />
+        </div>
+      </section>
+    </main>
+  );
+}
