@@ -1,3 +1,4 @@
+
 import { Injectable, BadRequestException, HttpException, HttpStatus } from '@nestjs/common';
 import { createHash, randomInt } from 'node:crypto';
 
@@ -20,7 +21,8 @@ const GENERIC_RESPONSE =
 
 const INVALID_CODE_MESSAGE = 'The code is incorrect or has expired';
 
-const RATE_LIMIT_MESSAGE = 'Please wait before requesting another password reset code.';
+const RATE_LIMIT_MESSAGE =
+  'Please wait before requesting another password reset code.';
 
 // Atomically reserve a resend request and enforce the hourly limit.
 const RESERVE_REQUEST_SCRIPT = `
@@ -123,8 +125,6 @@ export class PasswordResetService {
       ),
     );
 
-    // Only 0 (cooldown) and -1 (hourly limit) are rejected.
-    // Values 1 to 5 represent allowed requests.
     if (reservation === 0 || reservation === -1) {
       throw new HttpException(RATE_LIMIT_MESSAGE, HttpStatus.TOO_MANY_REQUESTS);
     }
@@ -160,7 +160,12 @@ export class PasswordResetService {
     } catch (error) {
       await this.redis.del(codeKey, attemptsKey);
 
-      await this.redis.eval(ROLLBACK_REQUEST_SCRIPT, 2, cooldownKey, resendsKey);
+      await this.redis.eval(
+        ROLLBACK_REQUEST_SCRIPT,
+        2,
+        cooldownKey,
+        resendsKey,
+      );
 
       throw error;
     }
@@ -211,6 +216,7 @@ export class PasswordResetService {
 
     const passwordHash = await this.passwordService.hash(newPassword);
 
+    // Update password and invalidate all existing sessions.
     await this.prisma.$transaction(async (transaction) => {
       await transaction.appUser.update({
         where: { id: user.id },
@@ -220,6 +226,22 @@ export class PasswordResetService {
       await transaction.session.deleteMany({
         where: { userId: user.id },
       });
+    });
+
+    // Send password reset confirmation email.
+    const content = renderEmail({
+      title: 'Your password has been changed',
+      content: [
+        'Your iydeed account password has been successfully reset.',
+        'All existing sessions have been signed out for your security.',
+        'If you did not make this change, please contact our support team immediately.',
+      ],
+    });
+
+    await this.emailService.send({
+      to: normalizedEmail,
+      subject: 'Your iydeed password was changed',
+      ...content,
     });
 
     return {

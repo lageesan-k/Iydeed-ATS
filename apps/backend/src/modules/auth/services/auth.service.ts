@@ -1,6 +1,9 @@
+
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { createHash } from 'crypto';
 
+import { EnvironmentVariables } from '../../../config/env.validation';
 import { PrismaService } from '../../../database/prisma.service';
 import { RedisService } from '../../../database/redis.service';
 
@@ -25,7 +28,35 @@ export class AuthService {
     private readonly verificationService: VerificationService,
     private readonly redis: RedisService,
     private readonly sessionService: SessionService,
+    private readonly config: ConfigService<EnvironmentVariables, true>,
   ) {}
+
+  // Return the correct website based on the user's account type.
+  private getCorrectWebsite(accountType: string): { name: string; url: string } {
+    switch (accountType) {
+      case 'JOB_SEEKER':
+        return {
+          name: 'Job Seeker',
+          url: this.config.get('JOBSEEKER_APP_URL', { infer: true }),
+        };
+
+      case 'ORGANIZATION_ADMIN':
+      case 'ORGANIZATION_MEMBER':
+        return {
+          name: 'Organization',
+          url: this.config.get('ORGANIZATION_APP_URL', { infer: true }),
+        };
+
+      case 'PLATFORM_ADMIN':
+        return {
+          name: 'Platform Admin',
+          url: this.config.get('PLATFORM_ADMIN_APP_URL', { infer: true }),
+        };
+
+      default:
+        throw new BadRequestException('Invalid account type');
+    }
+  }
 
   // Generate private Redis keys using the user's email.
   private getSignInKeys(email: string) {
@@ -116,8 +147,10 @@ export class AuthService {
     }
 
     if (!canAccessWebsite(dto.website as WebsiteType, user.accountType)) {
+      const correctWebsite = this.getCorrectWebsite(user.accountType);
+
       throw new BadRequestException(
-        'This account cannot sign in on this website. Please use the correct website.',
+        `This account belongs to the ${correctWebsite.name} website. Please sign in here: ${correctWebsite.url}`,
       );
     }
 
